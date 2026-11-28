@@ -14,3 +14,14 @@ export const serviceIdsToLinesMap: Record<ServiceIds, Line> = {
   P: "Pu",
   Y: "Y",
 };
+
+export const stationLineFieldsList = [
+  ["red", "R"],
+  ["blue", "B"],
+  ["g", "G"],
+  ["brn", "Br"],
+  ["p", "Pu"],
+  ["y", "Y"],
+  ["pnk", "P"],
+  ["o", "O"],
+] as const;

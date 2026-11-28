@@ -3,12 +3,13 @@ import styles from "./LineChip.module.scss";
 
 interface LineChipProps {
   line: Line;
+  small?: boolean;
 }
 
-export const LineChip = ({ line }: LineChipProps) => {
+export const LineChip = ({ line, small }: LineChipProps) => {
   return (
-    <div className={`${styles.container} ${styles[line]}`}>
-      <p className={styles.text}>{line}</p>
+    <div className={`${styles.container} ${small ? styles.small : styles.regular} ${styles[line]}`}>
+      <p className={`${styles.text} ${small ? styles.smallText : styles.regularText}`}>{line}</p>
     </div>
   );
 };

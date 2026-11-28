@@ -5,6 +5,8 @@ import { Popover } from "../../../components/Popover";
 import { useMemo, useState } from "react";
 import { averageRidesByStation } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
+import { LineChip } from "../../../components/LineChip";
+import { stationLineFieldsList } from "../../../types/lines";
 
 interface HeaderProps {
   searchPopoverVisible: boolean;
@@ -16,10 +18,11 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: Header
 
   const [search, setSearch] = useState("");
 
-  const query = search.trim().toLowerCase();
   const ridesByStationId = useMemo(() => {
     return averageRidesByStation(ridership);
   }, [ridership]);
+
+  const query = search.trim().toLowerCase();
 
   let filteredStations: Station[] = [];
 
@@ -91,13 +94,25 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: Header
       >
         <div className={styles.searchPopoverSection}>
           <p className={styles.searchPopoverSectionHeaderText}>Stations</p>
-          {filteredStations.slice(0, 5).map((station) => {
-            return (
-              <p key={station.map_id}>
-                {station.station_name}: {(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides
-              </p>
-            );
-          })}
+          <div className={styles.stationResultsList}>
+            {filteredStations.slice(0, 5).map((station) => {
+              return (
+                <button type="button" key={station.map_id} className={styles.stationContainer}>
+                  <div className={styles.stationInfoContainer}>
+                    <p className={styles.stationNameText}>{station.station_name}</p>
+                    <div className={styles.stationLineContainer}>
+                      {stationLineFieldsList
+                        .filter(([field]) => station[field])
+                        .map(([, line]) => (
+                          <LineChip key={line} line={line} small={true} />
+                        ))}
+                    </div>
+                  </div>
+                  <p className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</p>
+                </button>
+              );
+            })}
+          </div>
           {filteredStations.length > 5 && (
             <div className={styles.stationResultsBanner}>
               <p className={styles.stationResultsText}>Showing top 5 of {filteredStations.length} — type more to refine</p>
