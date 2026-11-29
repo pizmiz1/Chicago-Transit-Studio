@@ -1,4 +1,6 @@
+import { lineAlertTypesList, type LineAlert, type LineAlertType } from "../types/lineAlert";
 import type { Ridership } from "../types/ridership";
+import { stationNames } from "../types/station";
 
 export const sumRidesByStation = (ridership: Ridership[]): Map<string, number> => {
   const ridesByStationId = new Map<string, number>();
@@ -32,4 +34,37 @@ export const averageRidesByStation = (ridership: Ridership[]): Map<string, numbe
   }
 
   return ridesByStationId;
+};
+
+export const matchLineAlertToStation = (lineAlert: LineAlert) => {
+  const normalize = (text: string): string =>
+    ` ${text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()} `;
+
+  const normalizedHeadline = normalize(lineAlert.Headline);
+  const matchedStation = stationNames
+    .filter((name) => normalizedHeadline.includes(normalize(name)))
+    .sort((a, b) => normalize(b).length - normalize(a).length)[0];
+
+  return matchedStation ?? "Station Not Specified";
+};
+
+export const getLineAlertType = (impact: string): LineAlertType => {
+  let alertType: LineAlertType;
+
+  if (impact.includes("Major Delay")) {
+    alertType = lineAlertTypesList.find((curr) => curr.status === "Major Delay")!;
+  } else if (impact.includes("Minor Delay")) {
+    alertType = lineAlertTypesList.find((curr) => curr.status === "Minor Delay")!;
+  } else if (impact.includes("Work") || impact.includes("Elevator")) {
+    alertType = lineAlertTypesList.find((curr) => curr.status === "Planned Work")!;
+  } else if (impact.includes("Special")) {
+    alertType = lineAlertTypesList.find((curr) => curr.status === "Special Note")!;
+  } else {
+    alertType = lineAlertTypesList.find((curr) => curr.status === "Other")!;
+  }
+
+  return alertType;
 };

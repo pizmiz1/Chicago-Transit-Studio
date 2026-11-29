@@ -12,11 +12,10 @@ export const Dashboard = () => {
 
   return (
     <div className={styles.container}>
-      <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} />
+      <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} setSelectedStation={setSelectedStation} />
 
       <DataCards
         selectedStation={selectedStation}
-        selectedLines={selectedLines}
         setSelectedStation={setSelectedStation}
         setSelectedLines={setSelectedLines}
         searchPopoverVisible={searchPopoverVisible}

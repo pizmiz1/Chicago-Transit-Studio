@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import styles from "./Header.module.scss";
 import { useData } from "../../../store/DataContext";
 import { Popover } from "../../../components/Popover";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { averageRidesByStation } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
 import { LineChip } from "../../../components/LineChip";
@@ -10,10 +10,11 @@ import { stationLineFieldsList } from "../../../types/lines";
 
 interface HeaderProps {
   searchPopoverVisible: boolean;
-  setSearchPopoverVisible: (newVisible: boolean) => void;
+  setSearchPopoverVisible: Dispatch<SetStateAction<boolean>>;
+  setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
 }
 
-export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: HeaderProps) => {
+export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation }: HeaderProps) => {
   const { ridership, stations, ridershipLoadStatus } = useData();
 
   const [search, setSearch] = useState("");
@@ -36,6 +37,11 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: Header
         return ridesB - ridesA;
       });
   }
+
+  const selectStation = (station: Station) => {
+    setSelectedStation((prev) => (prev === station ? undefined : station));
+    setSearchPopoverVisible(false);
+  };
 
   return (
     <div className={styles.container}>
@@ -97,7 +103,14 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: Header
           <div className={styles.stationResultsList}>
             {filteredStations.slice(0, 5).map((station) => {
               return (
-                <button type="button" key={station.map_id} className={styles.stationContainer}>
+                <button
+                  type="button"
+                  key={station.map_id}
+                  className={styles.stationContainer}
+                  onClick={() => {
+                    selectStation(station);
+                  }}
+                >
                   <div className={styles.stationInfoContainer}>
                     <p className={styles.stationNameText}>{station.station_name}</p>
                     <div className={styles.stationLineContainer}>
@@ -114,8 +127,8 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible }: Header
             })}
           </div>
           {filteredStations.length > 5 && (
-            <div className={styles.stationResultsBanner}>
-              <p className={styles.stationResultsText}>Showing top 5 of {filteredStations.length} — type more to refine</p>
+            <div className={styles.moreBanner}>
+              <p>Showing top 5 of {filteredStations.length} — type more to refine</p>
             </div>
           )}
         </div>

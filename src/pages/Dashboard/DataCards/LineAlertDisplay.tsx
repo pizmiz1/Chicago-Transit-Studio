@@ -1,27 +1,8 @@
-import { Bell, ClockAlert, Construction, Info, Split, type LucideIcon } from "lucide-react";
 import { LineChip } from "../../../components/LineChip";
-import type { LineAlert } from "../../../types/lineAlert";
+import { type LineAlert } from "../../../types/lineAlert";
 import { serviceIdsToLinesMap } from "../../../types/lines";
 import styles from "./LineAlertDisplay.module.scss";
-import { stationNames } from "../../../types/station";
-
-type Status = "Planned Work" | "Major Delay" | "Minor Delay" | "Special Note" | "Other";
-
-const statusIconMap: Record<Status, LucideIcon> = {
-  "Planned Work": Construction,
-  "Major Delay": Split,
-  "Minor Delay": ClockAlert,
-  "Special Note": Info,
-  Other: Bell,
-};
-
-const statusIconColorMap: Record<Status, string> = {
-  "Planned Work": "#3B82F6",
-  "Major Delay": "#EF4444",
-  "Minor Delay": "#F59E0B",
-  "Special Note": "#50ca6d",
-  Other: "#50ca6d",
-};
+import { getLineAlertType, matchLineAlertToStation } from "../../../helpers/dataHelper";
 
 interface LineAlertDisplayProps {
   lineAlert: LineAlert;
@@ -33,35 +14,10 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
   const affectedServiceIds = lineAlert.ImpactedService?.Service?.map((curr) => curr.ServiceId) ?? [];
   const lineColors = affectedServiceIds.map((curr) => serviceIdsToLinesMap[curr]);
   const impact = lineAlert.Impact;
-  let status: Status;
 
-  if (impact.includes("Major Delay")) {
-    status = "Major Delay";
-  } else if (impact.includes("Minor Delay")) {
-    status = "Minor Delay";
-  } else if (impact.includes("Work") || impact.includes("Elevator")) {
-    status = "Planned Work";
-  } else if (impact.includes("Special")) {
-    status = "Special Note";
-  } else {
-    status = "Other";
-  }
+  const alertType = getLineAlertType(impact);
 
-  const Icon = statusIconMap[status];
-  const statusColor = statusIconColorMap[status];
-
-  const normalize = (text: string): string =>
-    ` ${text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim()} `;
-
-  const normalizedHeadline = normalize(lineAlert.Headline);
-  const matchedStation = stationNames
-    .filter((name) => normalizedHeadline.includes(normalize(name)))
-    .sort((a, b) => normalize(b).length - normalize(a).length)[0];
-
-  const stationText = matchedStation ?? "Station Not Specified";
+  const stationText = matchLineAlertToStation(lineAlert);
 
   const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
     numeric: "always",
@@ -107,7 +63,7 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
           switch (index) {
             case 0: {
               return (
-                <div key={curr} className={styles.chip1}>
+                <div key={curr} className={`${styles.chip1} ${lineColors.length === 1 ? styles.soloChip : ""}`}>
                   <LineChip line={curr} />
                 </div>
               );
@@ -133,15 +89,15 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
       </div>
 
       <div className={styles.textContainer}>
-        <p className={styles.headerText} style={{ color: statusColor }}>
-          {status}
+        <p className={styles.headerText} style={{ color: alertType.color }}>
+          {alertType.status}
         </p>
         <p className={styles.stationText}>{stationText}</p>
         <p className={styles.timeText}>Approx. {displayTime}</p>
       </div>
 
       <div className={styles.iconContainer}>
-        <Icon color={statusColor} size={40} />
+        <alertType.icon color={alertType.color} size={40} />
       </div>
     </button>
   );

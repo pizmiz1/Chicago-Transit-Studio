@@ -1,25 +1,25 @@
 import styles from "./DataCards.module.scss";
 import { Card } from "../../../components/Card";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "../../../store/DataContext";
-import type { Station } from "../../../types/station";
-import { serviceIdsToLinesMap, type Line } from "../../../types/lines";
+import { stationNames, type Station } from "../../../types/station";
+import { serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
 import { Popover } from "../../../components/Popover";
 import { LineAlertDisplay } from "./LineAlertDisplay";
-import { sumRidesByStation } from "../../../helpers/dataHelper";
+import { getLineAlertType, matchLineAlertToStation, sumRidesByStation } from "../../../helpers/dataHelper";
+import type { LineAlert } from "../../../types/lineAlert";
 
 interface DataCardsProps {
   selectedStation: Station | undefined;
-  selectedLines: Line[] | undefined;
-  setSelectedStation: (newStation: Station | undefined) => void;
-  setSelectedLines: (newLines: Line[] | undefined) => void;
+  setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
   searchPopoverVisible: boolean;
 }
 
-export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, setSelectedLines, searchPopoverVisible }: DataCardsProps) => {
+export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLines, searchPopoverVisible }: DataCardsProps) => {
   const { lineAlerts, ridership, stations } = useData();
 
-  const [selectedCardIndex, setSelectedCardIndex] = useState<number | undefined>();
+  const [alertsSelected, setAlertsSelected] = useState(false);
   const [selectedAlertIndex, setSelectedAlertIndex] = useState<number | undefined>();
 
   const peakStation = useMemo(() => {
@@ -54,49 +54,52 @@ export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, 
     return rides;
   }, [ridership, selectedStation]);
 
-  const totalStateClear = useCallback(() => {
-    setSelectedCardIndex(undefined);
-    setSelectedLines(undefined);
-    setSelectedStation(undefined);
-    setSelectedAlertIndex(undefined);
-  }, []);
+  const orderedLineAlerts = useMemo(
+    () =>
+      [...lineAlerts].sort(
+        (a, b) => getLineAlertType(b.Impact).severity - getLineAlertType(a.Impact).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
+      ),
+    [lineAlerts],
+  );
 
-  const dataCardClick = (index: number) => {
-    // Alerts
-    if (index === 1) {
-      const alreadySelected = selectedCardIndex === 1;
+  const peakStationSelected = selectedStation !== undefined && peakStation !== undefined && selectedStation === peakStation;
 
-      if (alreadySelected) {
-        totalStateClear();
-      } else {
-        setSelectedCardIndex(1);
-        setSelectedStation(undefined);
-      }
+  const alertsSelect = () => {
+    setAlertsSelected((prev) => !prev);
+  };
+
+  const peakStationSelect = () => {
+    if (peakStationSelected) {
+      setSelectedStation(undefined);
+    } else {
+      setSelectedLines(undefined);
+      setAlertsSelected(false);
+      setSelectedStation(peakStation);
     }
-    // Peak Station
-    else {
-      const alreadySelected = selectedCardIndex === 2;
+  };
 
-      if (alreadySelected) {
-        setSelectedCardIndex(undefined);
-        setSelectedStation(undefined);
+  const lineAlertSelect = (stationName: string, index: number, alert: LineAlert) => {
+    const isSelected = selectedAlertIndex === index;
+
+    if (isSelected) {
+      setSelectedAlertIndex(undefined);
+      setSelectedLines(undefined);
+      setSelectedStation(undefined);
+    } else {
+      if (stationNames.some((name) => name === stationName)) {
+        setSelectedStation(stations.find((curr) => curr.station_name === stationName));
       } else {
-        setSelectedCardIndex(2);
-        setSelectedLines(undefined);
-        setSelectedAlertIndex(undefined);
-        setSelectedStation(peakStation);
+        setSelectedLines(alert.ImpactedService?.Service?.map((curr) => serviceIdsToLinesMap[curr.ServiceId]));
       }
+
+      setSelectedAlertIndex(index);
     }
   };
 
   useEffect(() => {
-    if (selectedCardIndex === undefined) {
-      return;
-    }
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        totalStateClear();
+        setAlertsSelected((prev) => !prev);
       }
     };
 
@@ -105,7 +108,34 @@ export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedCardIndex]);
+  }, []);
+
+  useEffect(() => {
+    if (selectedStation) {
+      for (let i = 0; i < lineAlerts.length; i++) {
+        const alert = lineAlerts[i];
+        const stationText = matchLineAlertToStation(alert);
+        const alertServices = alert.ImpactedService?.Service ?? [];
+        const alertLines = alertServices.map((curr) => serviceIdsToLinesMap[curr.ServiceId]);
+        const alertStation = stations.find((station) => {
+          return (
+            station.station_name === stationText &&
+            alertLines.length > 0 &&
+            alertLines.every((line) => stationLineFieldsList.some(([stationField, stationLine]) => station[stationField] && stationLine === line))
+          );
+        });
+
+        if (alertStation?.map_id === selectedStation.map_id) {
+          setSelectedAlertIndex(i);
+          return;
+        }
+      }
+
+      setSelectedAlertIndex(undefined);
+    } else {
+      setSelectedAlertIndex(undefined);
+    }
+  }, [selectedStation]);
 
   return (
     <div className={styles.container}>
@@ -117,10 +147,8 @@ export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, 
       </Card>
       <Card
         style={{ flex: 1 }}
-        selected={selectedCardIndex === 1}
-        onClick={() => {
-          dataCardClick(1);
-        }}
+        selected={alertsSelected}
+        onClick={alertsSelect}
         onPointerDown={(event) => {
           if (!searchPopoverVisible) {
             event.stopPropagation();
@@ -134,10 +162,8 @@ export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, 
       </Card>
       <Card
         style={{ flex: 1 }}
-        selected={selectedCardIndex === 2}
-        onClick={() => {
-          dataCardClick(2);
-        }}
+        selected={peakStationSelected}
+        onClick={peakStationSelect}
         onPointerDown={(event) => {
           if (!searchPopoverVisible) {
             event.stopPropagation();
@@ -150,29 +176,31 @@ export const DataCards = ({ selectedStation, selectedLines, setSelectedStation, 
         </div>
       </Card>
 
-      <Popover isVisible={selectedCardIndex === 1} onDismiss={totalStateClear} arrow={true} style={{ top: "calc(100% + 14px)", left: "33.9%" }}>
-        {lineAlerts.map((curr, index) => {
+      <Popover
+        isVisible={alertsSelected}
+        onDismiss={() => {
+          setAlertsSelected(false);
+        }}
+        arrow={true}
+        style={{ top: "calc(100% + 14px)", left: "33.9%", width: "55rem" }}
+      >
+        {orderedLineAlerts.slice(0, 4).map((curr, index) => {
           return (
             <LineAlertDisplay
               key={curr.AlertId}
               lineAlert={curr}
               selected={selectedAlertIndex === index}
               onClick={(stationName: string) => {
-                const isSelected = selectedAlertIndex === index;
-
-                if (isSelected) {
-                  setSelectedAlertIndex(undefined);
-                  setSelectedLines(undefined);
-                  setSelectedStation(undefined);
-                } else {
-                  setSelectedAlertIndex(index);
-                  setSelectedLines(curr.ImpactedService?.Service?.map(({ ServiceId }) => serviceIdsToLinesMap[ServiceId]));
-                  setSelectedStation(stations.find(({ station_name }) => station_name === stationName));
-                }
+                lineAlertSelect(stationName, index, curr);
               }}
             />
           );
         })}
+        {orderedLineAlerts.length > 4 && (
+          <div className={styles.moreBanner}>
+            <p>Showing top 4 of {orderedLineAlerts.length} active alerts</p>
+          </div>
+        )}
       </Popover>
     </div>
   );

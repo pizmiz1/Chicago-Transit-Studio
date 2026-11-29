@@ -138,9 +138,29 @@ export const DataProvider = ({ children }: DataProviderProps) => {
           return;
         }
 
-        const uniqueData = [...new Map(data.map((curr) => [curr.map_id, curr])).values()];
+        const stationsByMapId = new Map<string, Station>();
 
-        setStations(uniqueData);
+        for (const station of data) {
+          const existing = stationsByMapId.get(station.map_id);
+
+          if (!existing) {
+            stationsByMapId.set(station.map_id, { ...station });
+            continue;
+          }
+
+          existing.red = existing.red || station.red;
+          existing.blue = existing.blue || station.blue;
+          existing.g = existing.g || station.g;
+          existing.brn = existing.brn || station.brn;
+          existing.p = existing.p || station.p;
+          existing.y = existing.y || station.y;
+          existing.pnk = existing.pnk || station.pnk;
+          existing.o = existing.o || station.o;
+        }
+
+        const combinedStations = [...stationsByMapId.values()];
+
+        setStations(combinedStations);
       } catch (err) {
         setStationsError(err instanceof Error ? err.message : "Could not load CTA station data.");
       } finally {
