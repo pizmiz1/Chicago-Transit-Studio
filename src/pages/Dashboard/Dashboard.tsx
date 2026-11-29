@@ -17,6 +17,7 @@ export const Dashboard = () => {
       <DataCards
         selectedStation={selectedStation}
         setSelectedStation={setSelectedStation}
+        selectedLines={selectedLines}
         setSelectedLines={setSelectedLines}
         searchPopoverVisible={searchPopoverVisible}
       />

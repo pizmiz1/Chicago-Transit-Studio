@@ -12,11 +12,12 @@ import type { LineAlert } from "../../../types/lineAlert";
 interface DataCardsProps {
   selectedStation: Station | undefined;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  selectedLines: Line[] | undefined;
   setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
   searchPopoverVisible: boolean;
 }
 
-export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLines, searchPopoverVisible }: DataCardsProps) => {
+export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, setSelectedLines, searchPopoverVisible }: DataCardsProps) => {
   const { lineAlerts, ridership, stations } = useData();
 
   const [alertsSelected, setAlertsSelected] = useState(false);
@@ -54,13 +55,11 @@ export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLine
     return rides;
   }, [ridership, selectedStation]);
 
-  const orderedLineAlerts = useMemo(
-    () =>
-      [...lineAlerts].sort(
-        (a, b) => getLineAlertType(b.Impact).severity - getLineAlertType(a.Impact).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
-      ),
-    [lineAlerts],
-  );
+  const orderedLineAlerts = useMemo(() => {
+    return [...lineAlerts].sort(
+      (a, b) => getLineAlertType(b.Impact).severity - getLineAlertType(a.Impact).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
+    );
+  }, [lineAlerts]);
 
   const peakStationSelected = selectedStation !== undefined && peakStation !== undefined && selectedStation === peakStation;
 
@@ -88,8 +87,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLine
     } else {
       if (stationNames.some((name) => name === stationName)) {
         setSelectedStation(stations.find((curr) => curr.station_name === stationName));
+        setSelectedLines(undefined);
       } else {
         setSelectedLines(alert.ImpactedService?.Service?.map((curr) => serviceIdsToLinesMap[curr.ServiceId]));
+        setSelectedStation(undefined);
       }
 
       setSelectedAlertIndex(index);
@@ -111,12 +112,19 @@ export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLine
   }, []);
 
   useEffect(() => {
+    if (selectedStation && selectedLines !== undefined) {
+      setSelectedLines(undefined);
+    }
+  }, [selectedStation, selectedLines]);
+
+  useEffect(() => {
     if (selectedStation) {
-      for (let i = 0; i < lineAlerts.length; i++) {
-        const alert = lineAlerts[i];
+      for (let i = 0; i < orderedLineAlerts.length; i++) {
+        const alert = orderedLineAlerts[i];
         const stationText = matchLineAlertToStation(alert);
         const alertServices = alert.ImpactedService?.Service ?? [];
         const alertLines = alertServices.map((curr) => serviceIdsToLinesMap[curr.ServiceId]);
+
         const alertStation = stations.find((station) => {
           return (
             station.station_name === stationText &&
@@ -127,12 +135,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLine
 
         if (alertStation?.map_id === selectedStation.map_id) {
           setSelectedAlertIndex(i);
-          return;
+          break;
         }
       }
-
-      setSelectedAlertIndex(undefined);
-    } else {
+    } else if (selectedAlertIndex !== undefined && selectedLines === undefined) {
       setSelectedAlertIndex(undefined);
     }
   }, [selectedStation]);
@@ -157,7 +163,7 @@ export const DataCards = ({ selectedStation, setSelectedStation, setSelectedLine
       >
         <div className={styles.cardContainer}>
           <p className={styles.headerText}>Active Service Alerts:</p>
-          <p className={styles.dataText}>{lineAlerts.length} Alerts</p>
+          <p className={styles.dataText}>{orderedLineAlerts.length} Alerts</p>
         </div>
       </Card>
       <Card
