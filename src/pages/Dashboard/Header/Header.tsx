@@ -1,13 +1,12 @@
 import { Search } from "lucide-react";
 import styles from "./Header.module.scss";
 import { useData } from "../../../store/DataContext";
-import { Popover } from "../../../components/Popover";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStation } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
-import { LineChip } from "../../../components/LineChip";
 import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
 import type { SearchLineAlert } from "../../../types/lineAlert";
+import { SearchPopover } from "./SearchPopover";
 
 interface HeaderProps {
   searchPopoverVisible: boolean;
@@ -123,93 +122,16 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
         </div>
       </div>
 
-      <Popover
-        isVisible={searchPopoverVisible}
+      <SearchPopover
+        visible={searchPopoverVisible}
         onDismiss={() => {
           setSearchPopoverVisible(false);
         }}
-        style={{ top: "90%", left: "35.25%" }}
-      >
-        <div className={styles.searchPopoverSection}>
-          <p className={styles.searchPopoverSectionHeaderText}>Stations</p>
-          <div className={styles.stationResultsList}>
-            {filteredStations.slice(0, 5).map((station) => {
-              return (
-                <button
-                  type="button"
-                  key={station.map_id}
-                  className={styles.stationContainer}
-                  onClick={() => {
-                    selectStation(station);
-                  }}
-                >
-                  <div className={styles.stationInfoContainer}>
-                    <p className={styles.stationNameText}>{station.station_name}</p>
-                    <div className={styles.stationLineContainer}>
-                      {stationLineFieldsList
-                        .filter(([field]) => station[field])
-                        .map(([, line]) => (
-                          <LineChip key={line} line={line} small={true} />
-                        ))}
-                    </div>
-                  </div>
-                  <p className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</p>
-                </button>
-              );
-            })}
-          </div>
-          {filteredStations.length > 5 && (
-            <div className={styles.moreBanner}>
-              <p>Showing top 5 of {filteredStations.length} — type more to refine</p>
-            </div>
-          )}
-        </div>
-
-        <div className={styles.searchPopoverSection}>
-          <p className={styles.searchPopoverSectionHeaderText}>Active Alerts</p>
-          <div className={styles.alertsResultsList}>
-            {filteredLineAlerts.slice(0, 4).map((curr) => {
-              return (
-                <button
-                  type="button"
-                  key={curr.alert.AlertId}
-                  className={styles.alertContainer}
-                  onClick={() => {
-                    const station = stations.find((currStation) => currStation.station_name === curr.stationText);
-                    if (station) {
-                      selectStation(station);
-                    }
-                  }}
-                >
-                  <curr.alertType.icon color={curr.alertType.color} size={30} />
-
-                  <div className={styles.alertInfoContainer}>
-                    <div className={styles.alertInfoHeaderContainer}>
-                      <p className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
-                        {curr.alertType.status}
-                      </p>
-                      <p className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</p>
-                    </div>
-                    <p className={styles.alertHeaderInfoText}>{curr.alert.Headline}</p>
-                  </div>
-
-                  <div className={styles.alertChipsContainer}>
-                    {curr.lineColors.map((line) => (
-                      <LineChip key={line} line={line} small={true} />
-                    ))}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {filteredLineAlerts.length > 4 && (
-            <div className={styles.moreBanner} style={{ borderBottomLeftRadius: "11px", borderBottomRightRadius: "11px" }}>
-              <p>Showing top 4 of {filteredLineAlerts.length} alerts</p>
-            </div>
-          )}
-        </div>
-      </Popover>
+        onItemSelect={selectStation}
+        filteredStations={filteredStations}
+        filteredLineAlerts={filteredLineAlerts}
+        ridesByStationId={ridesByStationId}
+      />
     </div>
   );
 };

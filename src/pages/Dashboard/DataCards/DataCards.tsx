@@ -96,20 +96,6 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
   };
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setAlertsSelected((prev) => !prev);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
-
-  useEffect(() => {
     if (selectedStation && selectedLines !== undefined) {
       setSelectedLines(undefined);
     }
@@ -133,9 +119,11 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
 
         if (alertStation?.map_id === selectedStation.map_id) {
           setSelectedAlertIndex(i);
-          break;
+          return;
         }
       }
+
+      setSelectedAlertIndex(undefined);
     } else if (selectedAlertIndex !== undefined && selectedLines === undefined) {
       setSelectedAlertIndex(undefined);
     }
