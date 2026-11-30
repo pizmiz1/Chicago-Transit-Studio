@@ -51,12 +51,15 @@ export const matchLineAlertToStation = (lineAlert: LineAlert) => {
   return matchedStation ?? "Station Not Specified";
 };
 
-export const getLineAlertType = (impact: string): LineAlertType => {
+export const getLineAlertType = (lineAlert: LineAlert): LineAlertType => {
+  const impact = lineAlert.Impact;
+  const headline = lineAlert.Headline;
+
   let alertType: LineAlertType;
 
   if (impact.includes("Major Delay")) {
     alertType = lineAlertTypesList.find((curr) => curr.status === "Major Delay")!;
-  } else if (impact.includes("Minor Delay")) {
+  } else if (impact.includes("Minor Delay") || headline.includes("delay") || headline.includes("Delay")) {
     alertType = lineAlertTypesList.find((curr) => curr.status === "Minor Delay")!;
   } else if (impact.includes("Work") || impact.includes("Elevator")) {
     alertType = lineAlertTypesList.find((curr) => curr.status === "Planned Work")!;
@@ -67,4 +70,10 @@ export const getLineAlertType = (impact: string): LineAlertType => {
   }
 
   return alertType;
+};
+
+export const getOrderedLineAlerts = (lineAlerts: LineAlert[]) => {
+  return [...lineAlerts].sort(
+    (a, b) => getLineAlertType(b).severity - getLineAlertType(a).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
+  );
 };

@@ -1,5 +1,5 @@
 import { Bell, ClockAlert, Construction, Info, Split, type LucideIcon } from "lucide-react";
-import type { ServiceIds } from "./lines";
+import type { Line, ServiceIds } from "./lines";
 
 export interface LineAlert {
   AlertId: string;
@@ -57,3 +57,11 @@ export const lineAlertTypesList: LineAlertType[] = [
     severity: 5,
   },
 ];
+
+export interface SearchLineAlert {
+  alert: LineAlert;
+  lineColors: Line[];
+  alertType: LineAlertType;
+  stationText: string;
+  matchesQuery: boolean;
+}

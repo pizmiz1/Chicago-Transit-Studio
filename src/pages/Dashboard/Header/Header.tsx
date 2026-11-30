@@ -3,10 +3,11 @@ import styles from "./Header.module.scss";
 import { useData } from "../../../store/DataContext";
 import { Popover } from "../../../components/Popover";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { averageRidesByStation } from "../../../helpers/dataHelper";
+import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStation } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
 import { LineChip } from "../../../components/LineChip";
-import { stationLineFieldsList } from "../../../types/lines";
+import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
+import type { SearchLineAlert } from "../../../types/lineAlert";
 
 interface HeaderProps {
   searchPopoverVisible: boolean;
@@ -15,27 +16,58 @@ interface HeaderProps {
 }
 
 export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation }: HeaderProps) => {
-  const { ridership, stations, ridershipLoadStatus } = useData();
+  const { ridership, stations, ridershipLoadStatus, lineAlerts } = useData();
 
   const [search, setSearch] = useState("");
 
   const ridesByStationId = useMemo(() => {
     return averageRidesByStation(ridership);
   }, [ridership]);
+  const orderedLineAlerts = useMemo(() => {
+    return getOrderedLineAlerts(lineAlerts);
+  }, [lineAlerts]);
 
   const query = search.trim().toLowerCase();
 
   let filteredStations: Station[] = [];
+  let filteredLineAlerts: SearchLineAlert[] = [];
 
   if (query.length > 0) {
     filteredStations = stations
-      .filter((station) => station.station_name.toLowerCase().includes(query))
+      .filter((station) => {
+        const matchesName = station.station_name.toLowerCase().includes(query);
+
+        const matchesLine = stationLineFieldsList.some(([field, line]) => {
+          return station[field] && lineNamesMap[line].includes(query);
+        });
+
+        return matchesName || matchesLine;
+      })
       .sort((stationA, stationB) => {
         const ridesA = ridesByStationId.get(stationA.map_id) ?? 0;
         const ridesB = ridesByStationId.get(stationB.map_id) ?? 0;
 
         return ridesB - ridesA;
       });
+
+    filteredLineAlerts = orderedLineAlerts
+      .map((alert) => {
+        const affectedServiceIds = alert.ImpactedService?.Service?.map((service) => service.ServiceId) ?? [];
+        const lineColors = affectedServiceIds.map((serviceId) => serviceIdsToLinesMap[serviceId]);
+        const lineNames = lineColors.map((line) => lineNamesMap[line]);
+        const alertType = getLineAlertType(alert);
+        const stationText = matchLineAlertToStation(alert);
+
+        const matchesQuery =
+          query.length === 0 ||
+          lineNames.some((lineName) => lineName.includes(query)) ||
+          stationText.toLowerCase().includes(query) ||
+          alertType.status.toLowerCase().includes(query) ||
+          alert.Headline.toLowerCase().includes(query);
+
+        return { alert, lineColors, alertType, stationText, matchesQuery };
+      })
+      .filter((curr) => curr.matchesQuery === true);
   }
 
   const selectStation = (station: Station) => {
@@ -132,8 +164,50 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
             </div>
           )}
         </div>
+
         <div className={styles.searchPopoverSection}>
           <p className={styles.searchPopoverSectionHeaderText}>Active Alerts</p>
+          <div className={styles.alertsResultsList}>
+            {filteredLineAlerts.slice(0, 4).map((curr) => {
+              return (
+                <button
+                  type="button"
+                  key={curr.alert.AlertId}
+                  className={styles.alertContainer}
+                  onClick={() => {
+                    const station = stations.find((currStation) => currStation.station_name === curr.stationText);
+                    if (station) {
+                      selectStation(station);
+                    }
+                  }}
+                >
+                  <curr.alertType.icon color={curr.alertType.color} size={30} />
+
+                  <div className={styles.alertInfoContainer}>
+                    <div className={styles.alertInfoHeaderContainer}>
+                      <p className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
+                        {curr.alertType.status}
+                      </p>
+                      <p className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</p>
+                    </div>
+                    <p className={styles.alertHeaderInfoText}>{curr.alert.Headline}</p>
+                  </div>
+
+                  <div className={styles.alertChipsContainer}>
+                    {curr.lineColors.map((line) => (
+                      <LineChip key={line} line={line} small={true} />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredLineAlerts.length > 4 && (
+            <div className={styles.moreBanner} style={{ borderBottomLeftRadius: "11px", borderBottomRightRadius: "11px" }}>
+              <p>Showing top 4 of {filteredLineAlerts.length} alerts</p>
+            </div>
+          )}
         </div>
       </Popover>
     </div>

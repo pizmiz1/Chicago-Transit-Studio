@@ -13,9 +13,8 @@ interface LineAlertDisplayProps {
 export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisplayProps) => {
   const affectedServiceIds = lineAlert.ImpactedService?.Service?.map((curr) => curr.ServiceId) ?? [];
   const lineColors = affectedServiceIds.map((curr) => serviceIdsToLinesMap[curr]);
-  const impact = lineAlert.Impact;
 
-  const alertType = getLineAlertType(impact);
+  const alertType = getLineAlertType(lineAlert);
 
   const stationText = matchLineAlertToStation(lineAlert);
 

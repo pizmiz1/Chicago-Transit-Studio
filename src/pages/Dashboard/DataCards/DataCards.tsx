@@ -6,7 +6,7 @@ import { stationNames, type Station } from "../../../types/station";
 import { serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
 import { Popover } from "../../../components/Popover";
 import { LineAlertDisplay } from "./LineAlertDisplay";
-import { getLineAlertType, matchLineAlertToStation, sumRidesByStation } from "../../../helpers/dataHelper";
+import { getOrderedLineAlerts, matchLineAlertToStation, sumRidesByStation } from "../../../helpers/dataHelper";
 import type { LineAlert } from "../../../types/lineAlert";
 
 interface DataCardsProps {
@@ -56,9 +56,7 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
   }, [ridership, selectedStation]);
 
   const orderedLineAlerts = useMemo(() => {
-    return [...lineAlerts].sort(
-      (a, b) => getLineAlertType(b.Impact).severity - getLineAlertType(a.Impact).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
-    );
+    return getOrderedLineAlerts(lineAlerts);
   }, [lineAlerts]);
 
   const peakStationSelected = selectedStation !== undefined && peakStation !== undefined && selectedStation === peakStation;
