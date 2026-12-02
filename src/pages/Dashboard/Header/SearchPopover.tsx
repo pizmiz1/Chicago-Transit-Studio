@@ -33,17 +33,17 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
                   onItemSelect(station);
                 }}
               >
-                <div className={styles.stationInfoContainer}>
-                  <p className={styles.stationNameText}>{station.station_name}</p>
-                  <div className={styles.stationLineContainer}>
+                <span className={styles.stationInfoContainer}>
+                  <span className={styles.stationNameText}>{station.station_name}</span>
+                  <span className={styles.stationLineContainer}>
                     {stationLineFieldsList
                       .filter(([field]) => station[field])
                       .map(([, line]) => (
                         <LineChip key={line} line={line} small={true} />
                       ))}
-                  </div>
-                </div>
-                <p className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</p>
+                  </span>
+                </span>
+                <span className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</span>
               </button>
             );
           })}
@@ -73,21 +73,21 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
               >
                 <curr.alertType.icon color={curr.alertType.color} size={30} />
 
-                <div className={styles.alertInfoContainer}>
-                  <div className={styles.alertInfoHeaderContainer}>
-                    <p className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
+                <span className={styles.alertInfoContainer}>
+                  <span className={styles.alertInfoHeaderContainer}>
+                    <span className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
                       {curr.alertType.status}
-                    </p>
-                    <p className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</p>
-                  </div>
-                  <p className={styles.alertHeaderInfoText}>{curr.alert.Headline}</p>
-                </div>
+                    </span>
+                    <span className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</span>
+                  </span>
+                  <span className={styles.alertHeaderInfoText}>{curr.alert.Headline}</span>
+                </span>
 
-                <div className={styles.alertChipsContainer}>
+                <span className={styles.alertChipsContainer}>
                   {curr.lineColors.map((line) => (
                     <LineChip key={line} line={line} small={true} />
                   ))}
-                </div>
+                </span>
               </button>
             );
           })}

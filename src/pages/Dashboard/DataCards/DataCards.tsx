@@ -132,10 +132,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
   return (
     <div className={styles.container}>
       <Card style={{ flex: 1 }}>
-        <div className={styles.cardContainer}>
-          <p className={styles.headerText}>Total Filtered Ridership:</p>
-          <p className={styles.dataText}>{rides?.toLocaleString("en-US")}</p>
-        </div>
+        <span className={styles.cardContainer}>
+          <span className={styles.headerText}>Total Filtered Ridership:</span>
+          <span className={styles.dataText}>{rides?.toLocaleString("en-US")}</span>
+        </span>
       </Card>
       <Card
         style={{ flex: 1 }}
@@ -147,10 +147,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
           }
         }}
       >
-        <div className={styles.cardContainer}>
-          <p className={styles.headerText}>Active Service Alerts:</p>
-          <p className={styles.dataText}>{orderedLineAlerts.length} Alerts</p>
-        </div>
+        <span className={styles.cardContainer}>
+          <span className={styles.headerText}>Active Service Alerts:</span>
+          <span className={styles.dataText}>{orderedLineAlerts.length} Alerts</span>
+        </span>
       </Card>
       <Card
         style={{ flex: 1 }}
@@ -162,10 +162,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
           }
         }}
       >
-        <div className={styles.cardContainer}>
-          <p className={styles.headerText}>Peak Station:</p>
-          <p className={styles.dataText}>{peakStation?.station_name ?? "Loading..."}</p>
-        </div>
+        <span className={styles.cardContainer}>
+          <span className={styles.headerText}>Peak Station:</span>
+          <span className={styles.dataText}>{peakStation?.station_name ?? "Loading..."}</span>
+        </span>
       </Card>
 
       <Popover
@@ -174,7 +174,7 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
           setAlertsSelected(false);
         }}
         arrow={true}
-        style={{ top: "calc(100% + 14px)", left: "33.9%", width: "55rem" }}
+        style={{ top: "calc(100% + 14px)", left: "33.9%" }}
       >
         {orderedLineAlerts.slice(0, 4).map((curr, index) => {
           return (

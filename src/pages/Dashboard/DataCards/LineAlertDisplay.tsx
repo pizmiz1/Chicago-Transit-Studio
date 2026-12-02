@@ -57,47 +57,47 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
         onClick(stationText);
       }}
     >
-      <div className={lineColors.length > 2 ? styles.multiChipContainer : styles.chipContainer}>
+      <span className={lineColors.length > 2 ? styles.multiChipContainer : styles.chipContainer}>
         {lineColors.map((curr, index) => {
           switch (index) {
             case 0: {
               return (
-                <div key={curr} className={`${styles.chip1} ${lineColors.length === 1 ? styles.soloChip : ""}`}>
+                <span key={curr} className={`${styles.chip1} ${lineColors.length === 1 ? styles.soloChip : ""}`}>
                   <LineChip line={curr} />
-                </div>
+                </span>
               );
             }
             case 1: {
               return (
-                <div key={curr} className={styles.chip2}>
+                <span key={curr} className={styles.chip2}>
                   <LineChip line={curr} />
-                </div>
+                </span>
               );
             }
             case 2: {
               return (
-                <div key={curr} className={styles.chip3}>
-                  <div className={styles.chip3Chip}>
-                    <p className={styles.chip3Text}>+{lineColors.length - 2}</p>
-                  </div>
-                </div>
+                <span key={curr} className={styles.chip3}>
+                  <span className={styles.chip3Chip}>
+                    <span className={styles.chip3Text}>+{lineColors.length - 2}</span>
+                  </span>
+                </span>
               );
             }
           }
         })}
-      </div>
+      </span>
 
-      <div className={styles.textContainer}>
-        <p className={styles.headerText} style={{ color: alertType.color }}>
+      <span className={styles.textContainer}>
+        <span className={styles.headerText} style={{ color: alertType.color }}>
           {alertType.status}
-        </p>
-        <p className={styles.stationText}>{stationText}</p>
-        <p className={styles.timeText}>Approx. {displayTime}</p>
-      </div>
+        </span>
+        <span className={styles.stationText}>{stationText}</span>
+        <span className={styles.timeText}>Approx. {displayTime}</span>
+      </span>
 
-      <div className={styles.iconContainer}>
+      <span className={styles.iconContainer}>
         <alertType.icon color={alertType.color} size={40} />
-      </div>
+      </span>
     </button>
   );
 };

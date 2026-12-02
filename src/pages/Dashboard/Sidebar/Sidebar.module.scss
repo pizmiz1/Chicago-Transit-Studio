@@ -1,0 +1,84 @@
+$vertical-padding: 2.5rem;
+
+.container {
+  @include card;
+
+  border-radius: 0;
+  border-top: none;
+  border-bottom: none;
+  width: 36rem;
+  padding: 0;
+}
+
+.filtersContainer {
+  border-bottom: 1px solid $border;
+  min-height: 7rem;
+  padding: 0 $vertical-padding;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.filtersText {
+  font-size: 2.5rem;
+}
+
+.activeFiltersContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resetFiltersBtn {
+  display: flex;
+  align-items: center;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    background-color: $card-hover;
+    border-color: $border-hover;
+  }
+
+  &:active {
+    background-color: $card-active;
+  }
+}
+
+.resetFiltersBtnText {
+  font-size: 1.8rem;
+  color: $text-muted-light;
+
+  transition: color 0.2s ease-out;
+
+  .resetFiltersBtn:hover & {
+    color: $text-secondary;
+  }
+}
+
+.resetFiltersBtnIcon {
+  color: $text-muted-light;
+
+  transition: color 0.2s ease-out;
+
+  .resetFiltersBtn:hover & {
+    color: $text-secondary;
+  }
+}
+
+.filtersPillContainer {
+  overflow: hidden;
+  border-bottom: 1px solid $border;
+}
+
+.filtersPillContent {
+  padding: $vertical-padding;
+}
