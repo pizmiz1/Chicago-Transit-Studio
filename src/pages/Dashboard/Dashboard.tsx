@@ -5,10 +5,13 @@ import type { Line } from "../../types/lines";
 import type { Station } from "../../types/station";
 import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
+import { type DayType } from "../../types/ridership";
 
 export const Dashboard = () => {
   const [selectedStation, setSelectedStation] = useState<Station | undefined>();
   const [selectedLines, setSelectedLines] = useState<Line[] | undefined>();
+  const [selectedDate, setSelectedDate] = useState<string | undefined>();
+  const [selectedDayType, setSelectedDayType] = useState<DayType | undefined>();
   const [searchPopoverVisible, setSearchPopoverVisible] = useState(false);
 
   return (
@@ -16,7 +19,16 @@ export const Dashboard = () => {
       <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} setSelectedStation={setSelectedStation} />
 
       <section className={styles.content}>
-        <Sidebar selectedStation={selectedStation} />
+        <Sidebar
+          selectedStation={selectedStation}
+          setSelectedStation={setSelectedStation}
+          selectedLines={selectedLines}
+          setSelectedLines={setSelectedLines}
+          selectedDate={selectedDate}
+          setSelectedDate={setSelectedDate}
+          selectedDayType={selectedDayType}
+          setSelectedDayType={setSelectedDayType}
+        />
 
         <div className={styles.main}>
           <DataCards

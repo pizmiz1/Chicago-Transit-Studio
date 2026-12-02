@@ -1,4 +1,4 @@
-$vertical-padding: 2.5rem;
+$sidebar-padding: 2.5rem;
 
 .container {
   @include card;
@@ -13,7 +13,7 @@ $vertical-padding: 2.5rem;
 .filtersContainer {
   border-bottom: 1px solid $border;
   min-height: 7rem;
-  padding: 0 $vertical-padding;
+  padding: 0 $sidebar-padding;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -80,5 +80,103 @@ $vertical-padding: 2.5rem;
 }
 
 .filtersPillContent {
-  padding: $vertical-padding;
+  padding: $sidebar-padding;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.filtersPill {
+  display: flex;
+  align-items: center;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  background-color: #172d3a;
+  border: 1px solid $border;
+  width: fit-content;
+  height: 4.5rem;
+  overflow: hidden;
+}
+
+.filtersPillText {
+  font-size: 1.7rem;
+}
+
+.filtersPillChipContainer {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filtersPillBtn {
+  margin-left: 2rem;
+  color: #83c5d1;
+  display: flex;
+  transition:
+    color 0.2s ease-out,
+    scale 0.12s ease-out;
+
+  &:hover {
+    color: #67a8b4;
+  }
+
+  &:active {
+    scale: 0.92;
+  }
+}
+
+.extraLinesChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.6rem;
+  padding: 0.5rem 0rem;
+  border-radius: 9999px;
+  background-color: $text-muted-dark;
+}
+
+.extraLinesChipText {
+  font-size: 1.6rem;
+  margin-right: 0.3rem;
+}
+
+.additionalFiltersContainer {
+  padding: $sidebar-padding;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.linesText {
+  font-size: 2.2rem;
+}
+
+.linesContainer {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.lineChip {
+  border-radius: 9999px;
+  outline: 2px solid transparent;
+
+  transition:
+    scale 0.1s ease,
+    outline-color 0.2s ease-out,
+    filter 0.2s ease;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+
+  &:active {
+    filter: brightness(1.12);
+    scale: 0.96;
+  }
+
+  &.selected {
+    filter: brightness(1.12);
+    outline: 2px solid white;
+    outline-offset: 0;
+  }
 }

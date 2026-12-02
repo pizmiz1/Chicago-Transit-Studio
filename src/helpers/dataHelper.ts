@@ -2,6 +2,8 @@ import { lineAlertTypesList, type LineAlert, type LineAlertType } from "../types
 import type { Ridership } from "../types/ridership";
 import { stationNames } from "../types/station";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
 export const sumRidesByStation = (ridership: Ridership[]): Map<string, number> => {
   const ridesByStationId = new Map<string, number>();
 
@@ -77,3 +79,12 @@ export const getOrderedLineAlerts = (lineAlerts: LineAlert[]) => {
     (a, b) => getLineAlertType(b).severity - getLineAlertType(a).severity || Date.parse(b.EventStart) - Date.parse(a.EventStart),
   );
 };
+
+export function formatDisplayDate(isoDate: string): string {
+  // Expects "YYYY-MM-DD" (e.g., "2024-08-29")
+  const [year, month, day] = isoDate.split("-");
+  const monthLabel = MONTHS[Number(month) - 1];
+  if (!year || !monthLabel || !day) return isoDate;
+
+  return `${monthLabel} ${Number(day)}, ${year}`;
+}

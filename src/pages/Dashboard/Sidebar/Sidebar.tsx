@@ -2,71 +2,198 @@ import { AnimatePresence, motion } from "motion/react";
 import styles from "./Sidebar.module.scss";
 import type { Station } from "../../../types/station";
 import { X } from "lucide-react";
+import { stationLineFieldsList, type Line } from "../../../types/lines";
+import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { LineChip } from "../../../components/LineChip";
+import { formatDisplayDate } from "../../../helpers/dataHelper";
+import type { DayType } from "../../../types/ridership";
 
 interface SidebarProps {
   selectedStation: Station | undefined;
+  setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  selectedLines: Line[] | undefined;
+  setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
+  selectedDate: string | undefined;
+  setSelectedDate: Dispatch<SetStateAction<string | undefined>>;
+  selectedDayType: DayType | undefined;
+  setSelectedDayType: Dispatch<SetStateAction<DayType | undefined>>;
 }
 
-export const Sidebar = ({ selectedStation }: SidebarProps) => {
-  const showFilters = selectedStation !== undefined;
+export const Sidebar = ({
+  selectedStation,
+  setSelectedStation,
+  selectedLines,
+  setSelectedLines,
+  selectedDate,
+  setSelectedDate,
+  selectedDayType,
+  setSelectedDayType,
+}: SidebarProps) => {
+  const [filtersHeight, setFiltersHeight] = useState(0);
+
+  const filtersContentRef = useRef<HTMLDivElement>(null);
+
+  const showFilters = selectedStation !== undefined || selectedLines !== undefined || selectedDate !== undefined;
+
+  const reset = () => {
+    setSelectedStation(undefined);
+    setSelectedLines(undefined);
+  };
+
+  const selectLine = (line: Line) => {
+    setSelectedLines((prev) => {
+      if (!prev) {
+        return [line];
+      }
+
+      const next = prev.some((currLine) => currLine === line) ? prev.filter((currLine) => currLine !== line) : [...prev, line];
+
+      return next.length > 0 ? next : undefined;
+    });
+  };
+
+  useLayoutEffect(() => {
+    const content = filtersContentRef.current;
+
+    if (content !== null) {
+      const updateHeight = () => {
+        setFiltersHeight(content.scrollHeight + 1);
+      };
+
+      updateHeight();
+
+      const observer = new ResizeObserver(updateHeight);
+      observer.observe(content);
+
+      return () => {
+        observer.disconnect();
+      };
+    }
+  }, [showFilters]);
 
   return (
     <aside className={styles.container}>
       <div className={styles.filtersContainer}>
-        <AnimatePresence initial={false} mode="wait">
-          {showFilters ? (
-            <motion.div
-              key="active-filters"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.1 }}
-              className={styles.activeFiltersContainer}
-            >
-              <p className={styles.filtersText}>Active Filters</p>
-              <button type="button" className={styles.resetFiltersBtn} onClick={() => {}}>
+        <div className={styles.activeFiltersContainer}>
+          <p className={styles.filtersText}>{showFilters ? "Active Filters" : "Filters"}</p>
+
+          <AnimatePresence initial={false}>
+            {showFilters && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, x: 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 8 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className={styles.resetFiltersBtn}
+                onClick={reset}
+              >
                 <span className={styles.resetFiltersBtnText}>Reset</span>
-                <X size={16} className={styles.resetFiltersBtnIcon} />
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div key="default-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
-              <p className={styles.filtersText}>Filters</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                <X size={18} className={styles.resetFiltersBtnIcon} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       <AnimatePresence initial={false}>
         {showFilters && (
           <motion.div
             className={styles.filtersPillContainer}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            initial={{
+              height: 0,
+              borderBottomColor: "rgba(51, 65, 85, 0)",
+            }}
+            animate={{
+              height: showFilters ? filtersHeight : 0,
+              borderBottomColor: "#334155",
+            }}
+            exit={{
+              height: 0,
+              borderBottomColor: "rgba(51, 65, 85, 0)",
+            }}
+            transition={{
+              height: { duration: 0.25, ease: [0.16, 1, 0.3, 1] },
+              borderBottomColor: { duration: 0.18, ease: "linear" },
+            }}
           >
-            <div className={styles.filtersPillContent}>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
-              <p>ABC</p>
+            <div ref={filtersContentRef} className={styles.filtersPillContent}>
+              {selectedStation && (
+                <div className={styles.filtersPill}>
+                  <p className={styles.filtersPillText}>Station: {selectedStation.station_name}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedStation(undefined);
+                    }}
+                    className={styles.filtersPillBtn}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              )}
+              {selectedLines && (
+                <div className={styles.filtersPill}>
+                  <p className={styles.filtersPillText}>Lines:&nbsp;</p>
+                  <div className={styles.filtersPillChipContainer}>
+                    {selectedLines.slice(0, 3).map((curr) => {
+                      return <LineChip line={curr} small={true} />;
+                    })}
+                    {selectedLines.length > 3 && (
+                      <span className={styles.extraLinesChip}>
+                        <span className={styles.extraLinesChipText}>+{selectedLines.length - 3}</span>
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLines(undefined);
+                    }}
+                    className={styles.filtersPillBtn}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              )}
+              {selectedDate && (
+                <div className={styles.filtersPill}>
+                  <p className={styles.filtersPillText}>Date: {formatDisplayDate(selectedDate)}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(undefined);
+                    }}
+                    className={styles.filtersPillBtn}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <h1>ABC</h1>
-      <h1>ABC</h1>
-      <h1>ABC</h1>
-      <h1>ABC</h1>
-      <h1>ABC</h1>
-      <h1>ABC</h1>
+      <div className={styles.additionalFiltersContainer}>
+        <p className={styles.linesText}>Lines</p>
+        <div className={styles.linesContainer}>
+          {stationLineFieldsList.map((curr) => {
+            return (
+              <button
+                key={curr[1]}
+                type="button"
+                onClick={() => {
+                  selectLine(curr[1]);
+                }}
+                className={`${styles.lineChip} ${selectedLines?.includes(curr[1]) ? styles.selected : ""}`}
+              >
+                <LineChip line={curr[1]} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </aside>
   );
 };

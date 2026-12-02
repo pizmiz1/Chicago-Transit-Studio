@@ -8,7 +8,7 @@
     outline-color 0.2s ease-out,
     opacity 0.2s ease-out;
 
-  &:not(:disabled):hover {
+  &:not(:disabled):not(.selected):hover {
     border-color: $border-hover;
     background-color: $card-hover;
   }

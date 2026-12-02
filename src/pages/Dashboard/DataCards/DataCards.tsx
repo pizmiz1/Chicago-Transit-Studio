@@ -1,6 +1,6 @@
 import styles from "./DataCards.module.scss";
 import { Card } from "../../../components/Card";
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "../../../store/DataContext";
 import { stationNames, type Station } from "../../../types/station";
 import { serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
@@ -22,6 +22,8 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
 
   const [alertsSelected, setAlertsSelected] = useState(false);
   const [selectedAlertIndex, setSelectedAlertIndex] = useState<number | undefined>();
+
+  const userSelectedAlert = useRef(false);
 
   const peakStation = useMemo(() => {
     const ridesByStationId = sumRidesByStation(ridership);
@@ -92,6 +94,7 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
       }
 
       setSelectedAlertIndex(index);
+      userSelectedAlert.current = true;
     }
   };
 
@@ -102,7 +105,9 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
   }, [selectedStation, selectedLines]);
 
   useEffect(() => {
-    if (selectedStation) {
+    if (userSelectedAlert.current) {
+      userSelectedAlert.current = false;
+    } else if (selectedStation) {
       for (let i = 0; i < orderedLineAlerts.length; i++) {
         const alert = orderedLineAlerts[i];
         const stationText = matchLineAlertToStation(alert);

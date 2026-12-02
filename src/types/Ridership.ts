@@ -1,7 +1,9 @@
+export type DayType = "W" | "A" | "U";
+
 export interface Ridership {
   station_id: string;
   stationname: string;
   date: string;
-  daytype: "W" | "A" | "U";
+  daytype: DayType;
   rides: string;
 }
