@@ -25,7 +25,7 @@ export interface LineAlertType {
   severity: number;
 }
 
-export const lineAlertTypesList: LineAlertType[] = [
+export const lineAlertTypesListss: LineAlertType[] = [
   {
     status: "Other",
     icon: Bell,
