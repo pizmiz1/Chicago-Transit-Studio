@@ -5,7 +5,7 @@ export interface DayTypeDisplayMap {
   display: string;
 }
 
-export const dayTypess: DayTypeDisplayMap[] = [
+export const dayTypes: DayTypeDisplayMap[] = [
   { day: "W", display: "Weekday" },
   { day: "A", display: "Saturday" },
   { day: "U", display: "Sunday/Holiday" },

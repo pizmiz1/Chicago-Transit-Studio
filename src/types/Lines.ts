@@ -4,7 +4,7 @@ export type ServiceIds = "Red" | "Blue" | "Brn" | "G" | "Org" | "Pink" | "P" | "
 
 export const serviceIdsList: ServiceIds[] = ["Red", "Blue", "Brn", "G", "Org", "Pink", "P", "Y"];
 
-export const serviceIdsToLinesMapss: Record<ServiceIds, Line> = {
+export const serviceIdsToLinesMap: Record<ServiceIds, Line> = {
   Red: "R",
   Blue: "B",
   Brn: "Br",

@@ -11,7 +11,7 @@ export interface Station {
   o: boolean;
 }
 
-export const stationNamess = [
+export const stationNames = [
   "18th",
   "35th/Archer",
   "35th-Bronzeville-IIT",
