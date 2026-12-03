@@ -11,12 +11,17 @@ export const Dashboard = () => {
   const [selectedStation, setSelectedStation] = useState<Station | undefined>();
   const [selectedLines, setSelectedLines] = useState<Line[] | undefined>();
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
-  const [selectedDayType, setSelectedDayType] = useState<DayType | undefined>();
+  const [selectedDays, setSelectedDays] = useState<DayType[] | undefined>();
   const [searchPopoverVisible, setSearchPopoverVisible] = useState(false);
 
   return (
     <div className={styles.container}>
-      <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} setSelectedStation={setSelectedStation} />
+      <Header
+        searchPopoverVisible={searchPopoverVisible}
+        setSearchPopoverVisible={setSearchPopoverVisible}
+        setSelectedStation={setSelectedStation}
+        setSelectedLines={setSelectedLines}
+      />
 
       <section className={styles.content}>
         <Sidebar
@@ -26,8 +31,8 @@ export const Dashboard = () => {
           setSelectedLines={setSelectedLines}
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
-          selectedDayType={selectedDayType}
-          setSelectedDayType={setSelectedDayType}
+          selectedDays={selectedDays}
+          setSelectedDays={setSelectedDays}
         />
 
         <div className={styles.main}>

@@ -6,7 +6,7 @@ import { stationLineFieldsList, type Line } from "../../../types/lines";
 import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { LineChip } from "../../../components/LineChip";
 import { formatDisplayDate } from "../../../helpers/dataHelper";
-import type { DayType } from "../../../types/ridership";
+import { dayTypes, type DayType } from "../../../types/ridership";
 
 interface SidebarProps {
   selectedStation: Station | undefined;
@@ -15,8 +15,8 @@ interface SidebarProps {
   setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
   selectedDate: string | undefined;
   setSelectedDate: Dispatch<SetStateAction<string | undefined>>;
-  selectedDayType: DayType | undefined;
-  setSelectedDayType: Dispatch<SetStateAction<DayType | undefined>>;
+  selectedDays: DayType[] | undefined;
+  setSelectedDays: Dispatch<SetStateAction<DayType[] | undefined>>;
 }
 
 export const Sidebar = ({
@@ -26,18 +26,20 @@ export const Sidebar = ({
   setSelectedLines,
   selectedDate,
   setSelectedDate,
-  selectedDayType,
-  setSelectedDayType,
+  selectedDays,
+  setSelectedDays,
 }: SidebarProps) => {
   const [filtersHeight, setFiltersHeight] = useState(0);
 
   const filtersContentRef = useRef<HTMLDivElement>(null);
 
-  const showFilters = selectedStation !== undefined || selectedLines !== undefined || selectedDate !== undefined;
+  const showFilters = selectedStation !== undefined || selectedLines !== undefined || selectedDate !== undefined || selectedDays !== undefined;
 
   const reset = () => {
     setSelectedStation(undefined);
     setSelectedLines(undefined);
+    setSelectedDate(undefined);
+    setSelectedDays(undefined);
   };
 
   const selectLine = (line: Line) => {
@@ -46,7 +48,20 @@ export const Sidebar = ({
         return [line];
       }
 
-      const next = prev.some((currLine) => currLine === line) ? prev.filter((currLine) => currLine !== line) : [...prev, line];
+      const next = prev.some((curr) => curr === line) ? prev.filter((curr) => curr !== line) : [...prev, line];
+
+      return next.length > 0 ? next : undefined;
+    });
+    setSelectedStation(undefined);
+  };
+
+  const selectDay = (day: DayType) => {
+    setSelectedDays((prev) => {
+      if (!prev) {
+        return [day];
+      }
+
+      const next = prev.some((curr) => curr === day) ? prev.filter((curr) => curr !== day) : [...prev, day];
 
       return next.length > 0 ? next : undefined;
     });
@@ -170,6 +185,23 @@ export const Sidebar = ({
                   </button>
                 </div>
               )}
+              {selectedDays &&
+                selectedDays.map((curr) => {
+                  return (
+                    <div className={styles.filtersPill}>
+                      <p className={styles.filtersPillText}>{dayTypes.find((dayType) => dayType.day === curr)?.display}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectDay(curr);
+                        }}
+                        className={styles.filtersPillBtn}
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  );
+                })}
             </div>
           </motion.div>
         )}
@@ -190,6 +222,23 @@ export const Sidebar = ({
               >
                 <LineChip line={curr[1]} />
               </button>
+            );
+          })}
+        </div>
+
+        <p className={styles.daysText}>Day</p>
+        <div className={styles.daysContainer}>
+          {dayTypes.map((curr) => {
+            return (
+              <label key={curr.day} className={styles.dayOption}>
+                <input
+                  type="checkbox"
+                  className={styles.dayCheckbox}
+                  checked={selectedDays !== undefined && selectedDays.includes(curr.day)}
+                  onChange={() => selectDay(curr.day)}
+                />
+                <span className={styles.dayLabel}>{curr.display}</span>
+              </label>
             );
           })}
         </div>

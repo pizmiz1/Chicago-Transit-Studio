@@ -9,7 +9,9 @@ interface LineChipProps {
 export const LineChip = ({ line, small }: LineChipProps) => {
   return (
     <div className={`${styles.container} ${small ? styles.small : styles.regular} ${styles[line]}`}>
-      <p className={`${styles.text} ${small ? styles.smallText : styles.regularText}`}>{line}</p>
+      <p className={`${styles.text} ${small ? styles.smallText : styles.regularText}`} style={{ color: line === "Y" ? "black" : "" }}>
+        {line}
+      </p>
     </div>
   );
 };

@@ -38,7 +38,7 @@ export const averageRidesByStation = (ridership: Ridership[]): Map<string, numbe
   return ridesByStationId;
 };
 
-export const matchLineAlertToStation = (lineAlert: LineAlert) => {
+export const matchLineAlertToStation = (lineAlert: LineAlert): string => {
   const normalize = (text: string): string =>
     ` ${text
       .toLowerCase()
