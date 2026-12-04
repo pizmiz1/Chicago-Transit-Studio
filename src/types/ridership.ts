@@ -1,3 +1,5 @@
+import type { Line } from "./lines";
+
 export type DayType = "W" | "A" | "U";
 
 export interface DayTypeDisplayMap {
@@ -17,4 +19,15 @@ export interface Ridership {
   date: string;
   daytype: DayType;
   rides: string;
+}
+
+export interface RidershipRow {
+  id: string;
+  stationId: string;
+  stationName: string;
+  lines: Line[];
+  date: string;
+  rides: number;
+  dayType: DayType;
+  status: "Normal" | "Delayed" | "Reroute" | "Work";
 }

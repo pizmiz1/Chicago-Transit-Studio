@@ -6,6 +6,7 @@ import type { Station } from "../../types/station";
 import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
 import { type DayType } from "../../types/ridership";
+import { Table } from "./Table/Table";
 
 export const Dashboard = () => {
   const [selectedStation, setSelectedStation] = useState<Station | undefined>();
@@ -42,6 +43,13 @@ export const Dashboard = () => {
             selectedLines={selectedLines}
             setSelectedLines={setSelectedLines}
             searchPopoverVisible={searchPopoverVisible}
+          />
+
+          <Table
+            selectedLines={selectedLines}
+            selectedDays={selectedDays}
+            selectedStation={selectedStation}
+            setSelectedStation={setSelectedStation}
           />
         </div>
       </section>

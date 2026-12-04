@@ -1,0 +1,112 @@
+$cell-padding: 1.6rem 2rem;
+
+.container {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: $border-hover transparent;
+  border-radius: 8px;
+  border: 1px solid $border;
+  min-width: 92rem;
+}
+
+.header {
+  background: $card-hover;
+  border-bottom: 1px solid $border;
+}
+
+.headerCell {
+  display: flex;
+  align-items: center;
+  padding: $cell-padding;
+  color: $text-muted-light;
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+.rowsViewport {
+  max-height: 52.7rem;
+  min-height: 28rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $border-hover transparent;
+}
+
+.body {
+  position: relative;
+}
+
+.gridRow {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1.3fr) minmax(24rem, 2fr) minmax(14rem, 1.2fr) minmax(12rem, 0.9fr) minmax(11rem, 0.9fr);
+  align-items: center;
+}
+
+.dataRow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid $border;
+  background-color: $background;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $row-hover;
+  }
+
+  &.selected {
+    background-color: $row-active;
+  }
+}
+
+.cell {
+  overflow: hidden;
+  padding: $cell-padding;
+  color: $text-primary;
+  font-size: 1.7rem;
+}
+
+.lineList {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.status {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  font-size: 1.5rem;
+}
+
+.normal {
+  color: $status-good;
+  background-color: rgba($status-good, 0.25);
+}
+
+.delayed {
+  color: $status-warn;
+  background-color: rgba($status-warn, 0.25);
+}
+
+.reroute {
+  color: $status-bad;
+  background-color: rgba($status-bad, 0.25);
+}
+
+.plannedWork {
+  color: $status-planned;
+  background-color: rgba($status-planned, 0.25);
+}
