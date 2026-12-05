@@ -163,7 +163,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
     features: features,
     columns: columns,
     data: data,
-    state: { sorting },
+    state: { sorting: sorting },
     onSortingChange: setSorting,
     enableMultiSort: true,
     sortDescFirst: false,
@@ -246,7 +246,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
       </div>
 
       <div ref={scrollRef} className={styles.rowsViewport}>
-        <div className={styles.body} style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
+        <div className={styles.spacer} style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
 
