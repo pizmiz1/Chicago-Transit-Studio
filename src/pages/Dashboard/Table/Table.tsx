@@ -1,14 +1,19 @@
 import styles from "./Table.module.scss";
 import type { Station } from "../../../types/station";
 import { useData } from "../../../store/DataContext";
-import type { DayType, RidershipRow } from "../../../types/ridership";
+import type { DayType, RidershipRow, RidershipRowStatus } from "../../../types/ridership";
 import { stationLineFieldsList, type Line } from "../../../types/lines";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { tableFeatures, useTable, type ColumnDef } from "@tanstack/react-table";
+import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from "@tanstack/react-table";
 import { LineChip } from "../../../components/LineChip";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { getLineAlertType, matchLineAlertToStation } from "../../../helpers/dataHelper";
 
-const features = tableFeatures({});
+const features = tableFeatures({
+  rowSortingFeature: rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+});
 
 const columns: Array<ColumnDef<typeof features, RidershipRow>> = [
   {
@@ -45,12 +50,12 @@ const columns: Array<ColumnDef<typeof features, RidershipRow>> = [
       let statusClass;
 
       switch (status) {
-        case "Reroute": {
-          statusClass = styles.reroute;
-          break;
-        }
         case "Delayed": {
           statusClass = styles.delayed;
+          break;
+        }
+        case "Delay": {
+          statusClass = styles.delay;
           break;
         }
         case "Work": {
@@ -76,22 +81,54 @@ interface TableProps {
 }
 
 export const Table = ({ selectedLines, selectedDays, selectedStation, setSelectedStation }: TableProps) => {
-  const { ridership, stations } = useData();
+  const { ridership, stations, lineAlerts } = useData();
 
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [selectedRowId, setSelectedRowId] = useState<string | undefined>();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const userSelected = useRef(false);
 
   const mappedData = useMemo(() => {
+    const statusByStationName = new Map<string, RidershipRowStatus>();
+
+    for (const alert of lineAlerts) {
+      const alertStationName = matchLineAlertToStation(alert);
+
+      if (alertStationName === "Station Not Specified" || statusByStationName.has(alertStationName)) {
+        continue;
+      }
+
+      const alertType = getLineAlertType(alert);
+      let status: RidershipRowStatus = "Normal";
+
+      switch (alertType.status) {
+        case "Major Delay": {
+          status = "Delayed";
+          break;
+        }
+        case "Minor Delay": {
+          status = "Delay";
+          break;
+        }
+        case "Planned Work":
+        case "Special Note": {
+          status = "Work";
+          break;
+        }
+      }
+
+      statusByStationName.set(alertStationName, status);
+    }
+
     return ridership.map((curr) => {
       const station = stations.find((currStation) => currStation.map_id === curr.station_id);
-      let lines: Line[];
+      let lines: Line[] = [];
+      let status: RidershipRowStatus = "Normal";
 
       if (station) {
         lines = stationLineFieldsList.filter((currLine) => station[currLine[0]]).map((currLine) => currLine[1]);
-      } else {
-        lines = [];
+        status = statusByStationName.get(station.station_name) ?? "Normal";
       }
 
       const mappedData: RidershipRow = {
@@ -102,32 +139,41 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
         date: curr.date,
         rides: Number(curr.rides),
         dayType: curr.daytype,
-        status: "Normal",
+        status: status,
       };
 
       return mappedData;
     });
-  }, [ridership, stations]);
+  }, [ridership, stations, lineAlerts]);
   const data = useMemo(() => {
-    // TODO Filter on line/dayType
-    // if (selectedStation && !selectedDate) {
-    //   return mappedData.filter((row) => row.stationId === selectedStation.map_id);
-    // }
+    let data = mappedData;
 
-    return mappedData;
+    if (selectedLines) {
+      data = data.filter((curr) => selectedLines.every((line) => curr.lines.includes(line)));
+    }
+
+    if (selectedDays) {
+      data = data.filter((curr) => selectedDays.some((day) => day === curr.dayType));
+    }
+
+    return data;
   }, [mappedData, selectedLines, selectedDays]);
 
   const table = useTable({
     features: features,
     columns: columns,
     data: data,
+    state: { sorting },
+    onSortingChange: setSorting,
+    enableMultiSort: true,
+    sortDescFirst: false,
   });
 
   const rows = table.getRowModel().rows;
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 44,
+    estimateSize: () => 50,
     getItemKey: (index) => rows[index].id,
     overscan: 8,
   });
@@ -181,9 +227,16 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
           return (
             <div className={styles.gridRow} key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
+                const sortDirection = header.column.getIsSorted();
+
                 return (
                   <div className={styles.headerCell} key={header.id}>
-                    <table.FlexRender header={header} />
+                    <button className={styles.headerCellContent} onClick={header.column.getToggleSortingHandler()}>
+                      <table.FlexRender header={header} />
+                      <span className={`${styles.sortButton} ${sortDirection ? styles.selected : ""}`}>
+                        {sortDirection === "desc" ? <ArrowDown size={20} /> : <ArrowUp size={20} />}
+                      </span>
+                    </button>
                   </div>
                 );
               })}

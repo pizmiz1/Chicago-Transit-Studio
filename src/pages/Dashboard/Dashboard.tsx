@@ -17,12 +17,7 @@ export const Dashboard = () => {
 
   return (
     <div className={styles.container}>
-      <Header
-        searchPopoverVisible={searchPopoverVisible}
-        setSearchPopoverVisible={setSearchPopoverVisible}
-        setSelectedStation={setSelectedStation}
-        setSelectedLines={setSelectedLines}
-      />
+      <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} setSelectedStation={setSelectedStation} />
 
       <section className={styles.content}>
         <Sidebar

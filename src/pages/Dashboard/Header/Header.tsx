@@ -4,7 +4,7 @@ import { useData } from "../../../store/DataContext";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStation } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
-import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
+import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
 import type { SearchLineAlert } from "../../../types/lineAlert";
 import { SearchPopover } from "./SearchPopover";
 
@@ -12,10 +12,9 @@ interface HeaderProps {
   searchPopoverVisible: boolean;
   setSearchPopoverVisible: Dispatch<SetStateAction<boolean>>;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
-  setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
 }
 
-export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation, setSelectedLines }: HeaderProps) => {
+export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation }: HeaderProps) => {
   const { ridership, stations, ridershipLoadStatus, lineAlerts } = useData();
 
   const [search, setSearch] = useState("");
@@ -72,7 +71,6 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
 
   const selectStation = (station: Station) => {
     setSelectedStation((prev) => (prev === station ? undefined : station));
-    setSelectedLines(undefined);
     setSearchPopoverVisible(false);
   };
 

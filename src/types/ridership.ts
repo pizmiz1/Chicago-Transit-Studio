@@ -21,6 +21,8 @@ export interface Ridership {
   rides: string;
 }
 
+export type RidershipRowStatus = "Normal" | "Delay" | "Delayed" | "Work";
+
 export interface RidershipRow {
   id: string;
   stationId: string;
@@ -29,5 +31,5 @@ export interface RidershipRow {
   date: string;
   rides: number;
   dayType: DayType;
-  status: "Normal" | "Delayed" | "Reroute" | "Work";
+  status: RidershipRowStatus;
 }

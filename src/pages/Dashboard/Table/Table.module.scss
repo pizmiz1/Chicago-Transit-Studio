@@ -1,4 +1,4 @@
-$cell-padding: 1.6rem 2rem;
+$cell-padding: 1.4rem 2rem;
 
 .container {
   min-width: 0;
@@ -19,6 +19,9 @@ $cell-padding: 1.6rem 2rem;
 .header {
   background: $card-hover;
   border-bottom: 1px solid $border;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
 
 .headerCell {
@@ -30,8 +33,29 @@ $cell-padding: 1.6rem 2rem;
   font-weight: 500;
 }
 
+.headerCellContent {
+  display: flex;
+  align-items: center;
+
+  &:hover .sortButton {
+    opacity: 1;
+  }
+}
+
+.sortButton {
+  padding: 0 1rem;
+  margin-top: 0.2rem;
+  opacity: 0;
+
+  transition: opacity 0.15s ease;
+
+  &.selected {
+    opacity: 1;
+  }
+}
+
 .rowsViewport {
-  max-height: 52.7rem;
+  max-height: 49.7rem;
   min-height: 28rem;
   overflow-x: hidden;
   overflow-y: auto;
@@ -96,12 +120,12 @@ $cell-padding: 1.6rem 2rem;
   background-color: rgba($status-good, 0.25);
 }
 
-.delayed {
+.delay {
   color: $status-warn;
   background-color: rgba($status-warn, 0.25);
 }
 
-.reroute {
+.delayed {
   color: $status-bad;
   background-color: rgba($status-bad, 0.25);
 }

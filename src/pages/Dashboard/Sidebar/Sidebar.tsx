@@ -52,7 +52,6 @@ export const Sidebar = ({
 
       return next.length > 0 ? next : undefined;
     });
-    setSelectedStation(undefined);
   };
 
   const selectDay = (day: DayType) => {
@@ -152,7 +151,7 @@ export const Sidebar = ({
                   <p className={styles.filtersPillText}>Lines:&nbsp;</p>
                   <div className={styles.filtersPillChipContainer}>
                     {selectedLines.slice(0, 3).map((curr) => {
-                      return <LineChip line={curr} small={true} />;
+                      return <LineChip key={curr} line={curr} small={true} />;
                     })}
                     {selectedLines.length > 3 && (
                       <span className={styles.extraLinesChip}>
@@ -188,7 +187,7 @@ export const Sidebar = ({
               {selectedDays &&
                 selectedDays.map((curr) => {
                   return (
-                    <div className={styles.filtersPill}>
+                    <div key={curr} className={styles.filtersPill}>
                       <p className={styles.filtersPillText}>{dayTypes.find((dayType) => dayType.day === curr)?.display}</p>
                       <button
                         type="button"

@@ -71,7 +71,6 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
     if (peakStationSelected) {
       setSelectedStation(undefined);
     } else {
-      setSelectedLines(undefined);
       setAlertsSelected(false);
       setSelectedStation(peakStation);
     }
@@ -82,12 +81,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
 
     if (isSelected) {
       setSelectedAlertIndex(undefined);
-      setSelectedLines(undefined);
       setSelectedStation(undefined);
     } else {
       if (stationNames.some((name) => name === stationName)) {
         setSelectedStation(stations.find((curr) => curr.station_name === stationName));
-        setSelectedLines(undefined);
       } else {
         setSelectedLines(alert.ImpactedService?.Service?.map((curr) => serviceIdsToLinesMap[curr.ServiceId]));
         setSelectedStation(undefined);
@@ -123,14 +120,6 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
       }
 
       setSelectedAlertIndex(undefined);
-    } else if (selectedAlertIndex !== undefined && selectedStation === undefined) {
-      setSelectedAlertIndex(undefined);
-    }
-  }, [selectedStation]);
-
-  useEffect(() => {
-    if (userSelectedAlert.current) {
-      userSelectedAlert.current = false;
     } else if (selectedLines) {
       for (let i = 0; i < orderedLineAlerts.length; i++) {
         const alert = orderedLineAlerts[i];
@@ -151,10 +140,10 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
       }
 
       setSelectedAlertIndex(undefined);
-    } else if (selectedAlertIndex !== undefined && selectedLines === undefined) {
+    } else if (selectedAlertIndex !== undefined && selectedStation === undefined && selectedLines === undefined) {
       setSelectedAlertIndex(undefined);
     }
-  }, [selectedLines]);
+  }, [selectedStation, selectedLines]);
 
   return (
     <div className={styles.container}>
