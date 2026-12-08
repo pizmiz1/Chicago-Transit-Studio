@@ -7,6 +7,7 @@ import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
 import { type DayType } from "../../types/ridership";
 import { Table } from "./Table/Table";
+import { Drawer } from "./Drawer.tsx/Drawer";
 
 export const Dashboard = () => {
   const [selectedStation, setSelectedStation] = useState<Station | undefined>();
@@ -48,6 +49,8 @@ export const Dashboard = () => {
           />
         </div>
       </section>
+
+      <Drawer selectedStation={selectedStation} setSelectedStation={setSelectedStation} />
     </div>
   );
 };

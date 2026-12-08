@@ -1,0 +1,72 @@
+$drawer-padding: 2.5rem;
+
+.container {
+  position: absolute;
+  z-index: 300;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44rem;
+  background-color: $drawer-background;
+  border-left: 1px solid $border;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.55);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid $border;
+  padding: $drawer-padding;
+}
+
+.closeBtn {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: $card-hover;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.8rem;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    border-color: $border-hover;
+  }
+
+  &:active {
+    background-color: $card-active;
+  }
+}
+
+.closeIcon {
+  color: $text-muted-light;
+
+  transition: color 0.2s ease;
+
+  .closeBtn:hover & {
+    color: $text-secondary;
+  }
+}
+
+.stationNameText {
+  margin-top: 1rem;
+  font-size: 4rem;
+  font-weight: bold;
+}
+
+.stationDescriptionText {
+  margin-top: 0.5rem;
+  font-size: 2rem;
+  color: $text-muted-light;
+}
+
+.stationLinesContainer {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
