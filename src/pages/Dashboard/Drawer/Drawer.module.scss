@@ -68,6 +68,75 @@ $drawer-padding: 2.5rem;
   padding-bottom: 1rem;
 }
 
+.filterContainer {
+  display: flex;
+  align-items: center;
+  margin-top: 2rem;
+  background-color: $card-hover;
+  padding: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  gap: 1rem;
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:not(.selected):hover {
+    border-color: $border-hover;
+  }
+
+  &:active {
+    background-color: $card-active;
+  }
+
+  &.selected {
+    background-color: $card-active;
+  }
+}
+
+.filterCheckbox {
+  appearance: none;
+  margin: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1.5px solid $border;
+  border-radius: 4px;
+  background-color: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &::before {
+    content: "";
+    width: 0.9rem;
+    height: 0.9rem;
+    scale: 0;
+    transition: scale 0.12s ease-in-out;
+    background-color: white;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+
+  &:checked {
+    background-color: $chart;
+    border-color: $chart;
+
+    &::before {
+      scale: 1;
+    }
+  }
+}
+
+.filterLabel {
+  font-size: 2rem;
+  margin-top: 0.3rem;
+}
+
 .statsContainer {
   display: flex;
   border-bottom: 1px solid $border;

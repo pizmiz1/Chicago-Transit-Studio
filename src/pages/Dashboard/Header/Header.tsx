@@ -12,9 +12,10 @@ interface HeaderProps {
   searchPopoverVisible: boolean;
   setSearchPopoverVisible: Dispatch<SetStateAction<boolean>>;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
 }
 
-export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation }: HeaderProps) => {
+export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation, setFilterStation }: HeaderProps) => {
   const { ridership, stations, ridershipLoadStatus, lineAlerts } = useData();
 
   const [search, setSearch] = useState("");
@@ -71,6 +72,7 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
 
   const selectStation = (station: Station) => {
     setSelectedStation((prev) => (prev === station ? undefined : station));
+    setFilterStation(undefined);
     setSearchPopoverVisible(false);
   };
 

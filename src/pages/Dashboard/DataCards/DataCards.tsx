@@ -14,10 +14,18 @@ interface DataCardsProps {
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
   selectedLines: Line[] | undefined;
   setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
+  setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
   searchPopoverVisible: boolean;
 }
 
-export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, setSelectedLines, searchPopoverVisible }: DataCardsProps) => {
+export const DataCards = ({
+  selectedStation,
+  setSelectedStation,
+  selectedLines,
+  setSelectedLines,
+  setFilterStation,
+  searchPopoverVisible,
+}: DataCardsProps) => {
   const { lineAlerts, ridership, stations } = useData();
 
   const [alertsSelected, setAlertsSelected] = useState(false);
@@ -74,6 +82,8 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
       setAlertsSelected(false);
       setSelectedStation(peakStation);
     }
+
+    setFilterStation(undefined);
   };
 
   const lineAlertSelect = (stationName: string, index: number, alert: LineAlert) => {
@@ -93,6 +103,8 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
       setSelectedAlertIndex(index);
       userSelectedAlert.current = true;
     }
+
+    setFilterStation(undefined);
   };
 
   useEffect(() => {

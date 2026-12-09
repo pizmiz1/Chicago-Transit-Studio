@@ -15,10 +15,16 @@ export const Dashboard = () => {
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedDays, setSelectedDays] = useState<DayType[] | undefined>();
   const [searchPopoverVisible, setSearchPopoverVisible] = useState(false);
+  const [filterStation, setFilterStation] = useState<Station | undefined>();
 
   return (
     <div className={styles.container}>
-      <Header searchPopoverVisible={searchPopoverVisible} setSearchPopoverVisible={setSearchPopoverVisible} setSelectedStation={setSelectedStation} />
+      <Header
+        searchPopoverVisible={searchPopoverVisible}
+        setSearchPopoverVisible={setSearchPopoverVisible}
+        setSelectedStation={setSelectedStation}
+        setFilterStation={setFilterStation}
+      />
 
       <section className={styles.content}>
         <Sidebar
@@ -30,6 +36,8 @@ export const Dashboard = () => {
           setSelectedDate={setSelectedDate}
           selectedDays={selectedDays}
           setSelectedDays={setSelectedDays}
+          filterStation={filterStation}
+          setFilterStation={setFilterStation}
         />
 
         <div className={styles.main}>
@@ -38,6 +46,7 @@ export const Dashboard = () => {
             setSelectedStation={setSelectedStation}
             selectedLines={selectedLines}
             setSelectedLines={setSelectedLines}
+            setFilterStation={setFilterStation}
             searchPopoverVisible={searchPopoverVisible}
           />
 
@@ -46,10 +55,19 @@ export const Dashboard = () => {
             selectedDays={selectedDays}
             selectedStation={selectedStation}
             setSelectedStation={setSelectedStation}
+            filterStation={filterStation}
           />
         </div>
 
-        <Drawer selectedStation={selectedStation} setSelectedStation={setSelectedStation} />
+        <Drawer
+          selectedStation={selectedStation}
+          setSelectedStation={setSelectedStation}
+          filterStation={filterStation}
+          setFilterStation={setFilterStation}
+          setSelectedLines={setSelectedLines}
+          setSelectedDate={setSelectedDate}
+          setSelectedDays={setSelectedDays}
+        />
       </section>
     </div>
   );

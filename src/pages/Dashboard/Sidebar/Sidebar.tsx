@@ -17,6 +17,8 @@ interface SidebarProps {
   setSelectedDate: Dispatch<SetStateAction<string | undefined>>;
   selectedDays: DayType[] | undefined;
   setSelectedDays: Dispatch<SetStateAction<DayType[] | undefined>>;
+  filterStation: Station | undefined;
+  setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
 }
 
 export const Sidebar = ({
@@ -28,18 +30,26 @@ export const Sidebar = ({
   setSelectedDate,
   selectedDays,
   setSelectedDays,
+  filterStation,
+  setFilterStation,
 }: SidebarProps) => {
   const [filtersHeight, setFiltersHeight] = useState(0);
 
   const filtersContentRef = useRef<HTMLDivElement>(null);
 
-  const showFilters = selectedStation !== undefined || selectedLines !== undefined || selectedDate !== undefined || selectedDays !== undefined;
+  const showFilters =
+    selectedStation !== undefined ||
+    selectedLines !== undefined ||
+    selectedDate !== undefined ||
+    selectedDays !== undefined ||
+    filterStation !== undefined;
 
   const reset = () => {
     setSelectedStation(undefined);
     setSelectedLines(undefined);
     setSelectedDate(undefined);
     setSelectedDays(undefined);
+    setFilterStation(undefined);
   };
 
   const selectLine = (line: Line) => {
@@ -52,6 +62,7 @@ export const Sidebar = ({
 
       return next.length > 0 ? next : undefined;
     });
+    setFilterStation(undefined);
   };
 
   const selectDay = (day: DayType) => {
@@ -64,6 +75,7 @@ export const Sidebar = ({
 
       return next.length > 0 ? next : undefined;
     });
+    setFilterStation(undefined);
   };
 
   useLayoutEffect(() => {
@@ -132,13 +144,27 @@ export const Sidebar = ({
             }}
           >
             <div ref={filtersContentRef} className={styles.filtersPillContent}>
-              {selectedStation && (
+              {selectedStation && !filterStation && (
                 <div className={styles.filtersPill}>
                   <p className={styles.filtersPillText}>Station: {selectedStation.station_name}</p>
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedStation(undefined);
+                    }}
+                    className={styles.filtersPillBtn}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              )}
+              {filterStation && (
+                <div className={styles.filtersPill}>
+                  <p className={styles.filtersPillText}>Filter Station: {filterStation.station_name}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilterStation(undefined);
                     }}
                     className={styles.filtersPillBtn}
                   >
@@ -216,6 +242,7 @@ export const Sidebar = ({
                 type="button"
                 onClick={() => {
                   selectLine(curr[1]);
+                  setFilterStation(undefined);
                 }}
                 className={`${styles.lineChip} ${selectedLines?.includes(curr[1]) ? styles.selected : ""}`}
               >
@@ -234,7 +261,10 @@ export const Sidebar = ({
                   type="checkbox"
                   className={styles.dayCheckbox}
                   checked={selectedDays !== undefined && selectedDays.includes(curr.day)}
-                  onChange={() => selectDay(curr.day)}
+                  onChange={() => {
+                    selectDay(curr.day);
+                    setFilterStation(undefined);
+                  }}
                 />
                 <span className={styles.dayLabel}>{curr.display}</span>
               </label>

@@ -3,7 +3,7 @@ import { useEffect, type Dispatch, type SetStateAction } from "react";
 import type { Station } from "../../../types/station";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { stationLineFieldsList } from "../../../types/lines";
+import { stationLineFieldsList, type Line } from "../../../types/lines";
 import { LineChip } from "../../../components/LineChip";
 import { useData } from "../../../store/DataContext";
 import {
@@ -15,13 +15,27 @@ import {
 } from "../../../helpers/dataHelper";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { LineAlert, LineAlertType } from "../../../types/lineAlert";
+import type { DayType } from "../../../types/ridership";
 
 interface DrawerProps {
   selectedStation: Station | undefined;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  filterStation: Station | undefined;
+  setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
+  setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
+  setSelectedDate: Dispatch<SetStateAction<string | undefined>>;
+  setSelectedDays: Dispatch<SetStateAction<DayType[] | undefined>>;
 }
 
-export const Drawer = ({ selectedStation, setSelectedStation }: DrawerProps) => {
+export const Drawer = ({
+  selectedStation,
+  setSelectedStation,
+  filterStation,
+  setFilterStation,
+  setSelectedLines,
+  setSelectedDate,
+  setSelectedDays,
+}: DrawerProps) => {
   const { ridership, stations, lineAlerts } = useData();
 
   const averageWeekdayRides = selectedStation ? averageWeekdayRidesForStation(ridership, selectedStation.map_id) : undefined;
@@ -40,6 +54,7 @@ export const Drawer = ({ selectedStation, setSelectedStation }: DrawerProps) => 
 
   const close = () => {
     setSelectedStation(undefined);
+    setFilterStation(undefined);
   };
 
   useEffect(() => {
@@ -86,6 +101,21 @@ export const Drawer = ({ selectedStation, setSelectedStation }: DrawerProps) => 
                     <LineChip key={curr[1]} line={curr[1]} />
                   ))}
               </div>
+
+              <label className={`${styles.filterContainer} ${filterStation ? styles.selected : ""}`}>
+                <input
+                  type="checkbox"
+                  className={styles.filterCheckbox}
+                  checked={filterStation !== undefined}
+                  onChange={() => {
+                    setFilterStation((prev) => (prev === undefined ? selectedStation : undefined));
+                    setSelectedLines(undefined);
+                    setSelectedDate(undefined);
+                    setSelectedDays(undefined);
+                  }}
+                />
+                <span className={styles.filterLabel}>Filter table to station</span>
+              </label>
             </div>
 
             <div className={styles.statsContainer}>

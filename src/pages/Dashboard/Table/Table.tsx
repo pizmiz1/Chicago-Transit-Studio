@@ -78,9 +78,10 @@ interface TableProps {
   selectedDays: DayType[] | undefined;
   selectedStation: Station | undefined;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  filterStation: Station | undefined;
 }
 
-export const Table = ({ selectedLines, selectedDays, selectedStation, setSelectedStation }: TableProps) => {
+export const Table = ({ selectedLines, selectedDays, selectedStation, setSelectedStation, filterStation }: TableProps) => {
   const { ridership, stations, lineAlerts } = useData();
 
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -156,8 +157,12 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
       data = data.filter((curr) => selectedDays.some((day) => day === curr.dayType));
     }
 
+    if (filterStation) {
+      data = data.filter((curr) => curr.stationId === filterStation.map_id);
+    }
+
     return data;
-  }, [mappedData, selectedLines, selectedDays]);
+  }, [mappedData, selectedLines, selectedDays, filterStation]);
 
   const table = useTable({
     features: features,
@@ -179,18 +184,22 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
   });
 
   const rowSelect = (row: RidershipRow) => {
-    setSelectedRowId((prev) => {
-      const sameRow = prev === row.id;
-      if (sameRow) {
-        userSelected.current = false;
-        return undefined;
-      } else {
-        userSelected.current = true;
-        return row.id;
-      }
-    });
-    const station = stations.find((curr) => curr.map_id === row.stationId);
-    setSelectedStation((prev) => (prev?.map_id === station?.map_id ? undefined : station));
+    if (filterStation) {
+      setSelectedRowId(row.id);
+    } else {
+      setSelectedRowId((prev) => {
+        const sameRow = prev === row.id;
+        if (sameRow) {
+          userSelected.current = false;
+          return undefined;
+        } else {
+          userSelected.current = true;
+          return row.id;
+        }
+      });
+      const station = stations.find((curr) => curr.map_id === row.stationId);
+      setSelectedStation((prev) => (prev?.map_id === station?.map_id ? undefined : station));
+    }
   };
 
   useEffect(() => {
