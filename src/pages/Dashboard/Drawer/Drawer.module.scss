@@ -1,0 +1,146 @@
+$drawer-padding: 2.5rem;
+
+.container {
+  background-color: $drawer-background;
+  border-left: 1px solid $border;
+}
+
+.content {
+  width: 48.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid $border;
+  padding: $drawer-padding;
+}
+
+.closeBtn {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: $card-hover;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.8rem;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    border-color: $border-hover;
+  }
+
+  &:active {
+    background-color: $card-active;
+  }
+}
+
+.closeIcon {
+  color: $text-muted-light;
+
+  transition: color 0.2s ease;
+
+  .closeBtn:hover & {
+    color: $text-secondary;
+  }
+}
+
+.stationNameText {
+  margin-top: 1rem;
+  font-size: 4rem;
+  font-weight: 600;
+}
+
+.stationDescriptionText {
+  margin-top: 0.5rem;
+  font-size: 2rem;
+  color: $text-muted-light;
+}
+
+.stationLinesContainer {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.statsContainer {
+  display: flex;
+  border-bottom: 1px solid $border;
+}
+
+.ridesContainer {
+  flex: 1.5;
+  border-right: 1px solid $border;
+  padding: $drawer-padding;
+}
+
+.trendContainer {
+  flex: 1;
+  padding: $drawer-padding;
+}
+
+.statsHeaderText {
+  font-size: 2.3rem;
+  color: $text-muted-light;
+}
+
+.statsDescriptionText {
+  font-size: 4rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.chartHeaderText {
+  font-size: 2.2rem;
+  font-weight: 600;
+  padding: $drawer-padding;
+}
+
+.chart {
+  padding: 0 $drawer-padding;
+  width: 100%;
+  height: 25rem;
+}
+
+.alertContainer {
+  border-top: 1px solid $border;
+  padding: $drawer-padding;
+}
+
+.alertDisplayContainer {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: $drawer-padding 2rem;
+  border-radius: 8px;
+  gap: 1rem;
+}
+
+.alertIcon {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.alertTextContainer {
+  margin-top: 0.2rem;
+  line-height: 1.3;
+}
+
+.alertHeaderText {
+  font-size: 2.2rem;
+  font-weight: 600;
+}
+
+.alertDashText {
+  font-weight: 400;
+}
+
+.alertDescriptionText {
+  font-size: 1.8rem;
+  color: $text-secondary;
+}

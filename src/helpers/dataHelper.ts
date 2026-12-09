@@ -1,6 +1,7 @@
 import { lineAlertTypesList, type LineAlert, type LineAlertType } from "../types/lineAlert";
+import { serviceIdsToLinesMap, stationLineFieldsList } from "../types/lines";
 import type { Ridership } from "../types/ridership";
-import { stationNames } from "../types/station";
+import { stationNames, type Station } from "../types/station";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -38,7 +39,104 @@ export const averageRidesByStation = (ridership: Ridership[]): Map<string, numbe
   return ridesByStationId;
 };
 
-export const matchLineAlertToStation = (lineAlert: LineAlert): string => {
+export const averageWeekdayRidesForStation = (ridership: Ridership[], stationId: string): number => {
+  let totalRides = 0;
+  let weekdayCount = 0;
+
+  for (const ride of ridership) {
+    if (ride.station_id !== stationId || ride.daytype !== "W") {
+      continue;
+    }
+
+    totalRides += Number(ride.rides);
+    weekdayCount += 1;
+  }
+
+  return Math.round(totalRides / weekdayCount);
+};
+
+export const getRidershipTrendByStation = (ridership: Ridership[], stationId: string): number => {
+  const stationRecords: Array<{ dateTimestamp: number; rides: number }> = [];
+
+  for (const ride of ridership) {
+    if (ride.station_id !== stationId) {
+      continue;
+    }
+
+    const date = ride.date.slice(0, 10);
+    const dateTimestamp = Date.parse(`${date}T00:00:00Z`);
+    const rides = Number(ride.rides);
+
+    if (!Number.isFinite(dateTimestamp) || !Number.isFinite(rides)) {
+      continue;
+    }
+
+    stationRecords.push({ dateTimestamp: dateTimestamp, rides: rides });
+  }
+
+  let latestDateTimestamp = 0;
+
+  for (const record of stationRecords) {
+    if (record.dateTimestamp > latestDateTimestamp) {
+      latestDateTimestamp = record.dateTimestamp;
+    }
+  }
+
+  const recentWindowStart = latestDateTimestamp - 29 * 24 * 60 * 60 * 1000;
+  let recentTotal = 0;
+  let recentCount = 0;
+  let historicalTotal = 0;
+  let historicalCount = 0;
+
+  for (const record of stationRecords) {
+    if (record.dateTimestamp >= recentWindowStart) {
+      recentTotal += record.rides;
+      recentCount += 1;
+    } else {
+      historicalTotal += record.rides;
+      historicalCount += 1;
+    }
+  }
+
+  const recentAverage = recentTotal / recentCount;
+  const historicalAverage = historicalTotal / historicalCount;
+
+  if (historicalAverage === 0) {
+    return 0;
+  }
+
+  return Math.round((recentAverage / historicalAverage - 1) * 1000) / 10;
+};
+
+export const averageRidesByWeekdayForStation = (ridership: Ridership[], stationId: string): Array<{ day: string; rides: number }> => {
+  const weekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const totals = [0, 0, 0, 0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+
+  for (const ride of ridership) {
+    if (ride.station_id !== stationId) {
+      continue;
+    }
+
+    const date = new Date(`${ride.date.slice(0, 10)}T00:00:00Z`);
+    const rides = Number(ride.rides);
+
+    if (!Number.isFinite(date.getTime()) || !Number.isFinite(rides)) {
+      continue;
+    }
+
+    const weekdayIndex = (date.getUTCDay() + 6) % 7;
+    totals[weekdayIndex] += rides;
+    counts[weekdayIndex] += 1;
+  }
+
+  return weekdayLabels.map((day, index) => ({
+    day: day,
+    rides: counts[index] === 0 ? 0 : Math.round(totals[index] / counts[index]),
+  }));
+};
+
+export const matchLineAlertToStationName = (lineAlert: LineAlert): string => {
   const normalize = (text: string): string =>
     ` ${text
       .toLowerCase()
@@ -51,6 +149,51 @@ export const matchLineAlertToStation = (lineAlert: LineAlert): string => {
     .sort((a, b) => normalize(b).length - normalize(a).length)[0];
 
   return matchedStation ?? "Station Not Specified";
+};
+
+export const findAlertForStation = (
+  lineAlerts: LineAlert[],
+  stations: Station[],
+  station: Station,
+): { alert: LineAlert; index: number } | undefined => {
+  for (let i = 0; i < lineAlerts.length; i++) {
+    const alert = lineAlerts[i];
+    const stationText = matchLineAlertToStationName(alert);
+    const alertServices = alert.ImpactedService?.Service ?? [];
+    const alertLines = alertServices.map((curr) => serviceIdsToLinesMap[curr.ServiceId]);
+
+    const alertStation = stations.find((station) => {
+      return (
+        station.station_name === stationText &&
+        alertLines.length > 0 &&
+        alertLines.every((line) => stationLineFieldsList.some(([stationField, stationLine]) => station[stationField] && stationLine === line))
+      );
+    });
+
+    if (alertStation?.map_id === station.map_id) {
+      return { alert: alert, index: i };
+    }
+  }
+};
+
+export const findStationForAlert = (lineAlert: LineAlert, stations: Station[]): Station | undefined => {
+  const stationName = matchLineAlertToStationName(lineAlert);
+  const services = lineAlert.ImpactedService?.Service ?? [];
+
+  if (stationName === "Station Not Specified" || services.length === 0) {
+    return undefined;
+  }
+
+  return stations.find((station) => {
+    return (
+      station.station_name === stationName &&
+      services.every((service) => {
+        const line = serviceIdsToLinesMap[service.ServiceId];
+
+        return stationLineFieldsList.some((entry) => station[entry[0]] && entry[1] === line);
+      })
+    );
+  });
 };
 
 export const getLineAlertType = (lineAlert: LineAlert): LineAlertType => {

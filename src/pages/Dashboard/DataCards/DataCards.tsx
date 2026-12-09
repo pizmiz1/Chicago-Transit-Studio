@@ -3,10 +3,10 @@ import { Card } from "../../../components/Card";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "../../../store/DataContext";
 import { stationNames, type Station } from "../../../types/station";
-import { serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
+import { serviceIdsToLinesMap, type Line } from "../../../types/lines";
 import { Popover } from "../../../components/Popover";
 import { LineAlertDisplay } from "./LineAlertDisplay";
-import { getOrderedLineAlerts, matchLineAlertToStation, sumRidesByStation } from "../../../helpers/dataHelper";
+import { findAlertForStation, getOrderedLineAlerts, matchLineAlertToStationName, sumRidesByStation } from "../../../helpers/dataHelper";
 import type { LineAlert } from "../../../types/lineAlert";
 
 interface DataCardsProps {
@@ -99,31 +99,18 @@ export const DataCards = ({ selectedStation, setSelectedStation, selectedLines, 
     if (userSelectedAlert.current) {
       userSelectedAlert.current = false;
     } else if (selectedStation) {
-      for (let i = 0; i < orderedLineAlerts.length; i++) {
-        const alert = orderedLineAlerts[i];
-        const stationText = matchLineAlertToStation(alert);
-        const alertServices = alert.ImpactedService?.Service ?? [];
-        const alertLines = alertServices.map((curr) => serviceIdsToLinesMap[curr.ServiceId]);
+      const alertStationMatch = findAlertForStation(lineAlerts, stations, selectedStation);
 
-        const alertStation = stations.find((station) => {
-          return (
-            station.station_name === stationText &&
-            alertLines.length > 0 &&
-            alertLines.every((line) => stationLineFieldsList.some(([stationField, stationLine]) => station[stationField] && stationLine === line))
-          );
-        });
-
-        if (alertStation?.map_id === selectedStation.map_id) {
-          setSelectedAlertIndex(i);
-          return;
-        }
+      if (alertStationMatch) {
+        setSelectedAlertIndex(alertStationMatch.index);
+        return;
       }
 
       setSelectedAlertIndex(undefined);
     } else if (selectedLines) {
       for (let i = 0; i < orderedLineAlerts.length; i++) {
         const alert = orderedLineAlerts[i];
-        const stationText = matchLineAlertToStation(alert);
+        const stationText = matchLineAlertToStationName(alert);
         if (stationText === "Station Not Specified") {
           const alertServices = alert.ImpactedService?.Service ?? [];
           const alertLines = alertServices.map((curr) => serviceIdsToLinesMap[curr.ServiceId]);

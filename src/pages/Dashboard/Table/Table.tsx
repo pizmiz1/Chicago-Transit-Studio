@@ -8,7 +8,7 @@ import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type 
 import { LineChip } from "../../../components/LineChip";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { getLineAlertType, matchLineAlertToStation } from "../../../helpers/dataHelper";
+import { findStationForAlert, getLineAlertType } from "../../../helpers/dataHelper";
 
 const features = tableFeatures({
   rowSortingFeature: rowSortingFeature,
@@ -90,12 +90,12 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
   const userSelected = useRef(false);
 
   const mappedData = useMemo(() => {
-    const statusByStationName = new Map<string, RidershipRowStatus>();
+    const statusByStationId = new Map<string, RidershipRowStatus>();
 
     for (const alert of lineAlerts) {
-      const alertStationName = matchLineAlertToStation(alert);
+      const station = findStationForAlert(alert, stations);
 
-      if (alertStationName === "Station Not Specified" || statusByStationName.has(alertStationName)) {
+      if (!station || statusByStationId.has(station.map_id)) {
         continue;
       }
 
@@ -118,7 +118,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
         }
       }
 
-      statusByStationName.set(alertStationName, status);
+      statusByStationId.set(station.map_id, status);
     }
 
     return ridership.map((curr) => {
@@ -128,7 +128,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
 
       if (station) {
         lines = stationLineFieldsList.filter((currLine) => station[currLine[0]]).map((currLine) => currLine[1]);
-        status = statusByStationName.get(station.station_name) ?? "Normal";
+        status = statusByStationId.get(station.map_id) ?? "Normal";
       }
 
       const mappedData: RidershipRow = {

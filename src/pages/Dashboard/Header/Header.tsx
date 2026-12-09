@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import styles from "./Header.module.scss";
 import { useData } from "../../../store/DataContext";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStation } from "../../../helpers/dataHelper";
+import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
 import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
 import type { SearchLineAlert } from "../../../types/lineAlert";
@@ -55,7 +55,7 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
         const lineColors = affectedServiceIds.map((serviceId) => serviceIdsToLinesMap[serviceId]);
         const lineNames = lineColors.map((line) => lineNamesMap[line]);
         const alertType = getLineAlertType(alert);
-        const stationText = matchLineAlertToStation(alert);
+        const stationText = matchLineAlertToStationName(alert);
 
         const matchesQuery =
           query.length === 0 ||

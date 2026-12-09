@@ -2,7 +2,7 @@ import { LineChip } from "../../../components/LineChip";
 import { type LineAlert } from "../../../types/lineAlert";
 import { serviceIdsToLinesMap } from "../../../types/lines";
 import styles from "./LineAlertDisplay.module.scss";
-import { getLineAlertType, matchLineAlertToStation } from "../../../helpers/dataHelper";
+import { getLineAlertType, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 
 interface LineAlertDisplayProps {
   lineAlert: LineAlert;
@@ -16,7 +16,7 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
 
   const alertType = getLineAlertType(lineAlert);
 
-  const stationText = matchLineAlertToStation(lineAlert);
+  const stationText = matchLineAlertToStationName(lineAlert);
 
   const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
     numeric: "always",
