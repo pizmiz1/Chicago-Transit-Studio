@@ -1,14 +1,12 @@
 import styles from "./Table.module.scss";
 import type { Station } from "../../../types/station";
 import { useData } from "../../../store/DataContext";
-import type { DayType, RidershipRow, RidershipRowStatus } from "../../../types/ridership";
-import { stationLineFieldsList, type Line } from "../../../types/lines";
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import type { RidershipRow, RidershipSummary } from "../../../types/ridership";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type SortingState } from "@tanstack/react-table";
 import { LineChip } from "../../../components/LineChip";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { findStationForAlert, getLineAlertType } from "../../../helpers/dataHelper";
 
 const features = tableFeatures({
   rowSortingFeature: rowSortingFeature,
@@ -74,15 +72,16 @@ const columns: Array<ColumnDef<typeof features, RidershipRow>> = [
 ];
 
 interface TableProps {
-  selectedLines: Line[] | undefined;
-  selectedDays: DayType[] | undefined;
+  ridershipSummary: RidershipSummary;
   selectedStation: Station | undefined;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
   filterStation: Station | undefined;
+  selectedDate: string | undefined;
+  setSelectedDate: Dispatch<SetStateAction<string | undefined>>;
 }
 
-export const Table = ({ selectedLines, selectedDays, selectedStation, setSelectedStation, filterStation }: TableProps) => {
-  const { ridership, stations, lineAlerts } = useData();
+export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, filterStation, selectedDate, setSelectedDate }: TableProps) => {
+  const { stations } = useData();
 
   const [sorting, setSorting] = useState<SortingState>([]);
   const [selectedRowId, setSelectedRowId] = useState<string | undefined>();
@@ -90,79 +89,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
   const scrollRef = useRef<HTMLDivElement>(null);
   const userSelected = useRef(false);
 
-  const mappedData = useMemo(() => {
-    const statusByStationId = new Map<string, RidershipRowStatus>();
-
-    for (const alert of lineAlerts) {
-      const station = findStationForAlert(alert, stations);
-
-      if (!station || statusByStationId.has(station.map_id)) {
-        continue;
-      }
-
-      const alertType = getLineAlertType(alert);
-      let status: RidershipRowStatus = "Normal";
-
-      switch (alertType.status) {
-        case "Major Delay": {
-          status = "Delayed";
-          break;
-        }
-        case "Minor Delay": {
-          status = "Delay";
-          break;
-        }
-        case "Planned Work":
-        case "Special Note": {
-          status = "Work";
-          break;
-        }
-      }
-
-      statusByStationId.set(station.map_id, status);
-    }
-
-    return ridership.map((curr) => {
-      const station = stations.find((currStation) => currStation.map_id === curr.station_id);
-      let lines: Line[] = [];
-      let status: RidershipRowStatus = "Normal";
-
-      if (station) {
-        lines = stationLineFieldsList.filter((currLine) => station[currLine[0]]).map((currLine) => currLine[1]);
-        status = statusByStationId.get(station.map_id) ?? "Normal";
-      }
-
-      const mappedData: RidershipRow = {
-        id: `${curr.station_id}-${curr.date}-${curr.daytype}`,
-        stationId: curr.station_id,
-        stationName: curr.stationname,
-        lines: lines,
-        date: curr.date,
-        rides: Number(curr.rides),
-        dayType: curr.daytype,
-        status: status,
-      };
-
-      return mappedData;
-    });
-  }, [ridership, stations, lineAlerts]);
-  const data = useMemo(() => {
-    let data = mappedData;
-
-    if (selectedLines) {
-      data = data.filter((curr) => selectedLines.every((line) => curr.lines.includes(line)));
-    }
-
-    if (selectedDays) {
-      data = data.filter((curr) => selectedDays.some((day) => day === curr.dayType));
-    }
-
-    if (filterStation) {
-      data = data.filter((curr) => curr.stationId === filterStation.map_id);
-    }
-
-    return data;
-  }, [mappedData, selectedLines, selectedDays, filterStation]);
+  const data = ridershipSummary.filteredRows;
 
   const table = useTable({
     features: features,
@@ -185,7 +112,8 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
 
   const rowSelect = (row: RidershipRow) => {
     if (filterStation) {
-      setSelectedRowId(row.id);
+      setSelectedRowId((prev) => (prev === row.id ? undefined : row.id));
+      setSelectedDate((prev) => (prev === row.date.slice(0, 10) ? undefined : row.date.slice(0, 10)));
     } else {
       setSelectedRowId((prev) => {
         const sameRow = prev === row.id;
@@ -216,6 +144,16 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
       return;
     }
 
+    if (filterStation) {
+      if (selectedDate) {
+        const row = data.find((curr) => curr.date.slice(0, 10) === selectedDate);
+
+        setSelectedRowId(row?.id);
+      }
+
+      return;
+    }
+
     const latestRow = data
       .filter((row) => row.stationId === selectedStation.map_id)
       .reduce<RidershipRow | undefined>((latest, row) => {
@@ -227,7 +165,7 @@ export const Table = ({ selectedLines, selectedDays, selectedStation, setSelecte
       }, undefined);
 
     setSelectedRowId(latestRow ? latestRow.id : undefined);
-  }, [data, selectedStation]);
+  }, [data, selectedStation, selectedDate, filterStation]);
 
   return (
     <div className={styles.viewport}>

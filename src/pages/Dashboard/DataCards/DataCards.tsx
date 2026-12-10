@@ -6,10 +6,13 @@ import { stationNames, type Station } from "../../../types/station";
 import { serviceIdsToLinesMap, type Line } from "../../../types/lines";
 import { Popover } from "../../../components/Popover";
 import { LineAlertDisplay } from "./LineAlertDisplay";
-import { findAlertForStation, getOrderedLineAlerts, matchLineAlertToStationName, sumRidesByStation } from "../../../helpers/dataHelper";
+import { findAlertForStation, getOrderedLineAlerts, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 import type { LineAlert } from "../../../types/lineAlert";
+import type { RidershipSummary } from "../../../types/ridership";
 
 interface DataCardsProps {
+  ridershipSummary: RidershipSummary;
+  selectedDate: string | undefined;
   selectedStation: Station | undefined;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
   selectedLines: Line[] | undefined;
@@ -19,6 +22,8 @@ interface DataCardsProps {
 }
 
 export const DataCards = ({
+  ridershipSummary,
+  selectedDate,
   selectedStation,
   setSelectedStation,
   selectedLines,
@@ -26,49 +31,19 @@ export const DataCards = ({
   setFilterStation,
   searchPopoverVisible,
 }: DataCardsProps) => {
-  const { lineAlerts, ridership, stations } = useData();
+  const { lineAlerts, stations } = useData();
 
   const [alertsSelected, setAlertsSelected] = useState(false);
   const [selectedAlertIndex, setSelectedAlertIndex] = useState<number | undefined>();
 
   const userSelectedAlert = useRef(false);
 
-  const peakStation = useMemo(() => {
-    const ridesByStationId = sumRidesByStation(ridership);
-
-    let topStationId: string | undefined;
-    let maxRides = 0;
-
-    for (const [stationId, rides] of ridesByStationId) {
-      if (rides > maxRides) {
-        topStationId = stationId;
-        maxRides = rides;
-      }
-    }
-
-    return stations.find((curr) => curr.map_id === topStationId);
-  }, [ridership, stations]);
-
-  const rides = useMemo(() => {
-    let rides = 0;
-    let ridershipToCheck = ridership;
-
-    if (selectedStation) {
-      ridershipToCheck = ridershipToCheck.filter((curr) => curr.station_id === selectedStation.map_id);
-    }
-
-    for (const ride of ridershipToCheck) {
-      const currRides = Number(ride.rides);
-      rides = rides + currRides;
-    }
-
-    return rides;
-  }, [ridership, selectedStation]);
-
   const orderedLineAlerts = useMemo(() => {
     return getOrderedLineAlerts(lineAlerts);
   }, [lineAlerts]);
 
+  const peakStation = selectedDate === undefined ? ridershipSummary.peakStation : ridershipSummary.peakStationByDate.get(selectedDate);
+  const rides = selectedDate === undefined ? ridershipSummary.totalRides : (ridershipSummary.ridesByDate.get(selectedDate) ?? 0);
   const peakStationSelected = selectedStation !== undefined && peakStation !== undefined && selectedStation === peakStation;
 
   const alertsSelect = () => {

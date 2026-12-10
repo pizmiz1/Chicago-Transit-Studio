@@ -23,6 +23,7 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
   const ridesByStationId = useMemo(() => {
     return averageRidesByStation(ridership);
   }, [ridership]);
+
   const orderedLineAlerts = useMemo(() => {
     return getOrderedLineAlerts(lineAlerts);
   }, [lineAlerts]);

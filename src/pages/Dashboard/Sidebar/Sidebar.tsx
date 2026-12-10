@@ -63,6 +63,8 @@ export const Sidebar = ({
       return next.length > 0 ? next : undefined;
     });
     setFilterStation(undefined);
+    setSelectedDate(undefined);
+    setSelectedDays(undefined);
   };
 
   const selectDay = (day: DayType) => {
@@ -75,7 +77,7 @@ export const Sidebar = ({
 
       return next.length > 0 ? next : undefined;
     });
-    setFilterStation(undefined);
+    setSelectedDate(undefined);
   };
 
   useLayoutEffect(() => {
@@ -242,7 +244,6 @@ export const Sidebar = ({
                 type="button"
                 onClick={() => {
                   selectLine(curr[1]);
-                  setFilterStation(undefined);
                 }}
                 className={`${styles.lineChip} ${selectedLines?.includes(curr[1]) ? styles.selected : ""}`}
               >
@@ -263,7 +264,6 @@ export const Sidebar = ({
                   checked={selectedDays !== undefined && selectedDays.includes(curr.day)}
                   onChange={() => {
                     selectDay(curr.day);
-                    setFilterStation(undefined);
                   }}
                 />
                 <span className={styles.dayLabel}>{curr.display}</span>

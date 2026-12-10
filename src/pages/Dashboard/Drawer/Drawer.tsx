@@ -149,9 +149,10 @@ export const Drawer = ({
                       separator=""
                       labelFormatter={() => ""}
                       contentStyle={{
-                        backgroundColor: "#0f172a",
+                        backgroundColor: "#29384b",
                         border: "1px solid #334155",
                         borderRadius: "8px",
+                        boxShadow: "0 10px 24px rgba(0, 0, 0, 0.35)",
                       }}
                       itemStyle={{ fontSize: "1.75rem", color: "white" }}
                     />

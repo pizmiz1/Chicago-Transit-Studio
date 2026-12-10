@@ -1,18 +1,18 @@
 import { lineAlertTypesList, type LineAlert, type LineAlertType } from "../types/lineAlert";
 import { serviceIdsToLinesMap, stationLineFieldsList } from "../types/lines";
-import type { Ridership } from "../types/ridership";
+import type { Ridership, RidershipRow } from "../types/ridership";
 import { stationNames, type Station } from "../types/station";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-export const sumRidesByStation = (ridership: Ridership[]): Map<string, number> => {
+export const sumRidesByStation = (ridership: RidershipRow[]): Map<string, number> => {
   const ridesByStationId = new Map<string, number>();
 
   for (const ride of ridership) {
     const currRides = Number(ride.rides);
-    const currStationRideTotal = ridesByStationId.get(ride.station_id) ?? 0;
+    const currStationRideTotal = ridesByStationId.get(ride.stationId) ?? 0;
 
-    ridesByStationId.set(ride.station_id, currStationRideTotal + currRides);
+    ridesByStationId.set(ride.stationId, currStationRideTotal + currRides);
   }
 
   return ridesByStationId;

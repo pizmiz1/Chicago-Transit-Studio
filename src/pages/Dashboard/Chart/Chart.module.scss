@@ -1,0 +1,41 @@
+.container {
+  background-color: $card;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 2.5rem;
+}
+
+.headerText {
+  font-size: 2.3rem;
+  color: $text-muted-light;
+}
+
+.chart {
+  height: 30rem;
+  overflow: hidden;
+}
+
+.tooltip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.1rem 1.4rem;
+  white-space: nowrap;
+  color: #f4f6fb;
+  background-color: #29384b;
+  border: 1px solid $border;
+  border-radius: 0.8rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  pointer-events: none;
+
+  strong {
+    color: #ffffff;
+    font-weight: bold;
+  }
+}
+
+.tooltipSeparator {
+  color: #b6c2d2;
+}

@@ -1,4 +1,5 @@
 import type { Line } from "./lines";
+import type { Station } from "./station";
 
 export type DayType = "W" | "A" | "U";
 
@@ -32,4 +33,13 @@ export interface RidershipRow {
   rides: number;
   dayType: DayType;
   status: RidershipRowStatus;
+}
+
+export interface RidershipSummary {
+  filteredRows: RidershipRow[];
+  chartData: Array<{ date: string; rides: number }>;
+  totalRides: number;
+  ridesByDate: Map<string, number>;
+  peakStation: Station | undefined;
+  peakStationByDate: Map<string, Station | undefined>;
 }
