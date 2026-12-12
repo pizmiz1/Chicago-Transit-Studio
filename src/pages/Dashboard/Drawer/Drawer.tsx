@@ -78,29 +78,33 @@ export const Drawer = ({
   return (
     <AnimatePresence>
       {selectedStation && (
-        <motion.div
-          initial={{ opacity: 0, width: 0 }}
-          animate={{ opacity: 1, width: "48.5rem" }}
-          exit={{ opacity: 0, width: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
+        <motion.aside
+          initial={{ x: "100%", opacity: 0 }}
+          animate={{ x: "0%", opacity: 1 }}
+          exit={{ x: "100%", opacity: 0 }}
+          transition={{ type: "tween", ease: "easeInOut", duration: 0.2 }}
           className={styles.container}
         >
           <div className={styles.content}>
-            <div className={styles.header}>
+            <header className={styles.header}>
               <button type="button" className={styles.closeBtn} onClick={close}>
                 <X size={18} className={styles.closeIcon} />
               </button>
 
-              <p className={styles.stationNameText}>{selectedStation.station_name}</p>
+              <h2 className={styles.stationNameText}>{selectedStation.station_name}</h2>
               <p className={styles.stationDescriptionText}>Station ID #{selectedStation.map_id}</p>
 
-              <div className={styles.stationLinesContainer}>
+              <ul className={styles.stationLinesContainer}>
                 {stationLineFieldsList
                   .filter((curr) => selectedStation[curr[0]])
-                  .map((curr) => (
-                    <LineChip key={curr[1]} line={curr[1]} />
-                  ))}
-              </div>
+                  .map((curr) => {
+                    return (
+                      <li key={curr[1]}>
+                        <LineChip line={curr[1]} />
+                      </li>
+                    );
+                  })}
+              </ul>
 
               <label className={`${styles.filterContainer} ${filterStation ? styles.selected : ""}`}>
                 <input
@@ -116,22 +120,22 @@ export const Drawer = ({
                 />
                 <span className={styles.filterLabel}>Filter table to station</span>
               </label>
-            </div>
+            </header>
 
             <div className={styles.statsContainer}>
               <div className={styles.ridesContainer}>
-                <p className={styles.statsHeaderText}>Avg. Weekday Rides:</p>
+                <h3 className={styles.statsHeaderText}>Avg. Weekday Rides:</h3>
                 <p className={styles.statsDescriptionText}>{averageWeekdayRides?.toLocaleString("en-US")}</p>
               </div>
 
               <div className={styles.trendContainer}>
-                <p className={styles.statsHeaderText}>30-Day Trend:</p>
+                <h3 className={styles.statsHeaderText}>30-Day Trend:</h3>
                 <p className={styles.statsDescriptionText}>{ridershipTrend && ridershipTrend > 0 ? `+${ridershipTrend}%` : `${ridershipTrend}%`}</p>
               </div>
             </div>
 
             <div>
-              <p className={styles.chartHeaderText}>Weekly Ridership Breakdown (Mon-Sun)</p>
+              <h2 className={styles.chartHeaderText}>Weekly Ridership Breakdown (Mon-Sun)</h2>
               <div className={styles.chart}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={weekdayData}>
@@ -182,7 +186,7 @@ export const Drawer = ({
               </div>
             )}
           </div>
-        </motion.div>
+        </motion.aside>
       )}
     </AnimatePresence>
   );

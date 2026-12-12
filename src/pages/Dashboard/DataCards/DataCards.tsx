@@ -120,12 +120,12 @@ export const DataCards = ({
   }, [selectedStation, selectedLines]);
 
   return (
-    <div className={styles.container}>
+    <section className={styles.container}>
       <Card style={{ flex: 1 }}>
-        <span className={styles.cardContainer}>
-          <span className={styles.headerText}>Total Filtered Ridership:</span>
-          <span className={styles.dataText}>{rides?.toLocaleString("en-US")}</span>
-        </span>
+        <div className={styles.cardContainer}>
+          <div className={styles.headerText}>Total Filtered Ridership:</div>
+          <div className={styles.dataText}>{rides?.toLocaleString("en-US")}</div>
+        </div>
       </Card>
       <Card
         style={{ flex: 1 }}
@@ -184,6 +184,6 @@ export const DataCards = ({
           </div>
         )}
       </Popover>
-    </div>
+    </section>
   );
 };

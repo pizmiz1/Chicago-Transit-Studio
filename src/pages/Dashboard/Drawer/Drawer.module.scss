@@ -1,8 +1,15 @@
 $drawer-padding: 2.5rem;
 
 .container {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 100;
+
   background-color: $drawer-background;
   border-left: 1px solid $border;
+  box-shadow: -20px 0 40px -8px rgba(0, 0, 0, 0.65);
 }
 
 .content {
@@ -156,6 +163,7 @@ $drawer-padding: 2.5rem;
 .statsHeaderText {
   font-size: 2.3rem;
   color: $text-muted-light;
+  font-weight: 400;
 }
 
 .statsDescriptionText {

@@ -149,6 +149,8 @@ export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, f
         const row = data.find((curr) => curr.date.slice(0, 10) === selectedDate);
 
         setSelectedRowId(row?.id);
+      } else if (selectedRowId) {
+        setSelectedRowId(undefined);
       }
 
       return;
@@ -168,7 +170,7 @@ export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, f
   }, [data, selectedStation, selectedDate, filterStation]);
 
   return (
-    <div className={styles.viewport}>
+    <section className={styles.viewport}>
       <div className={styles.header}>
         {table.getHeaderGroups().map((headerGroup) => {
           return (
@@ -222,6 +224,6 @@ export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, f
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 };

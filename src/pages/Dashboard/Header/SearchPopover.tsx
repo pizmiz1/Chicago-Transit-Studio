@@ -20,85 +20,87 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
 
   return (
     <Popover isVisible={visible} onDismiss={onDismiss} style={{ top: "90%", left: "35.25%" }}>
-      <div className={styles.searchPopoverSection}>
-        <p className={styles.searchPopoverSectionHeaderText}>Stations</p>
-        <div className={styles.stationResultsList}>
+      <section className={styles.searchPopoverSection}>
+        <h2 className={styles.searchPopoverSectionHeaderText}>Stations</h2>
+        <ul className={styles.stationResultsList}>
           {filteredStations.slice(0, 5).map((station) => {
             return (
-              <button
-                type="button"
-                key={station.map_id}
-                className={styles.stationContainer}
-                onClick={() => {
-                  onItemSelect(station);
-                }}
-              >
-                <span className={styles.stationInfoContainer}>
-                  <span className={styles.stationNameText}>{station.station_name}</span>
-                  <span className={styles.stationLineContainer}>
-                    {stationLineFieldsList
-                      .filter(([field]) => station[field])
-                      .map(([, line]) => (
-                        <LineChip key={line} line={line} small={true} />
-                      ))}
+              <li key={station.map_id} className={styles.listItem}>
+                <button
+                  type="button"
+                  className={styles.stationContainer}
+                  onClick={() => {
+                    onItemSelect(station);
+                  }}
+                >
+                  <span className={styles.stationInfoContainer}>
+                    <span className={styles.stationNameText}>{station.station_name}</span>
+                    <span className={styles.stationLineContainer}>
+                      {stationLineFieldsList
+                        .filter(([field]) => station[field])
+                        .map(([, line]) => (
+                          <LineChip key={line} line={line} small={true} />
+                        ))}
+                    </span>
                   </span>
-                </span>
-                <span className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</span>
-              </button>
+                  <span className={styles.stationRidesText}>{(ridesByStationId.get(station.map_id) ?? 0).toLocaleString("en-US")} avg rides</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
         {filteredStations.length > 5 && (
           <div className={styles.moreBanner}>
             <p>Showing top 5 of {filteredStations.length} — type more to refine</p>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className={styles.searchPopoverSection}>
+      <section className={styles.searchPopoverSection}>
         <p className={styles.searchPopoverSectionHeaderText}>Active Alerts</p>
-        <div className={styles.alertsResultsList}>
+        <ul className={styles.alertsResultsList}>
           {filteredLineAlerts.slice(0, 4).map((curr) => {
             return (
-              <button
-                type="button"
-                key={curr.alert.AlertId}
-                className={styles.alertContainer}
-                onClick={() => {
-                  const station = stations.find((currStation) => currStation.station_name === curr.stationText);
-                  if (station) {
-                    onItemSelect(station);
-                  }
-                }}
-              >
-                <curr.alertType.icon color={curr.alertType.color} size={30} />
+              <li key={curr.alert.AlertId} className={styles.listItem}>
+                <button
+                  type="button"
+                  className={styles.alertContainer}
+                  onClick={() => {
+                    const station = stations.find((currStation) => currStation.station_name === curr.stationText);
+                    if (station) {
+                      onItemSelect(station);
+                    }
+                  }}
+                >
+                  <curr.alertType.icon color={curr.alertType.color} size={30} />
 
-                <span className={styles.alertInfoContainer}>
-                  <span className={styles.alertInfoHeaderContainer}>
-                    <span className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
-                      {curr.alertType.status}
+                  <span className={styles.alertInfoContainer}>
+                    <span className={styles.alertInfoHeaderContainer}>
+                      <span className={styles.alertHeaderStatusText} style={{ color: curr.alertType.color }}>
+                        {curr.alertType.status}
+                      </span>
+                      <span className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</span>
                     </span>
-                    <span className={styles.alertHeaderStationText}>&nbsp;&nbsp;•&nbsp;&nbsp;{curr.stationText}</span>
+                    <span className={styles.alertHeaderInfoText}>{curr.alert.Headline}</span>
                   </span>
-                  <span className={styles.alertHeaderInfoText}>{curr.alert.Headline}</span>
-                </span>
 
-                <span className={styles.alertChipsContainer}>
-                  {curr.lineColors.map((line) => (
-                    <LineChip key={line} line={line} small={true} />
-                  ))}
-                </span>
-              </button>
+                  <span className={styles.alertChipsContainer}>
+                    {curr.lineColors.map((line) => (
+                      <LineChip key={line} line={line} small={true} />
+                    ))}
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
         {filteredLineAlerts.length > 4 && (
           <div className={styles.moreBanner} style={{ borderBottomLeftRadius: "11px", borderBottomRightRadius: "11px" }}>
             <p>Showing top 4 of {filteredLineAlerts.length} alerts</p>
           </div>
         )}
-      </div>
+      </section>
     </Popover>
   );
 };

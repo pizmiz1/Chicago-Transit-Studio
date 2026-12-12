@@ -78,13 +78,15 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
   };
 
   return (
-    <div className={styles.container}>
+    <header className={styles.container}>
       <div className={styles.logoContainer}>
-        <img className={styles.logoImg} src="/favicon.svg" alt="Chicago Transit Studio" />
+        <a href="#">
+          <img className={styles.logoImg} src="/favicon.svg" alt="Chicago Transit Studio" />
+        </a>
         <h1 className={styles.logoText}>Chicago Transit Studio</h1>
       </div>
 
-      <div className={styles.searchContainer}>
+      <search className={styles.searchContainer}>
         <label className={styles.searchBar}>
           <Search className={styles.searchIcon} size={20} aria-hidden="true" />
           <input
@@ -108,9 +110,9 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
             placeholder="Search stations, lines, or alerts..."
           />
         </label>
-      </div>
+      </search>
 
-      <div className={styles.statusContainer}>
+      <section className={styles.statusContainer}>
         <div className={styles.statusBox}>
           <div
             className={`${styles.statusDot} ${ridershipLoadStatus === "complete" ? styles.liveDot : ridershipLoadStatus === "error" ? styles.errorDot : styles.loadingDot}`}
@@ -123,7 +125,7 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
                 : "Syncing..."}
           </p>
         </div>
-      </div>
+      </section>
 
       <SearchPopover
         visible={searchPopoverVisible}
@@ -135,6 +137,6 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
         filteredLineAlerts={filteredLineAlerts}
         ridesByStationId={ridesByStationId}
       />
-    </div>
+    </header>
   );
 };

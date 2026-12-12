@@ -29,8 +29,8 @@ export const Chart = ({ ridershipSummary, selectedDate, setSelectedDate }: Chart
   const selectedPoint = data.find((point) => point.date === selectedDate);
 
   return (
-    <div className={styles.container}>
-      <p className={styles.headerText}>Daily Ridership Trends</p>
+    <section className={styles.container}>
+      <h2 className={styles.headerText}>Daily Ridership Trends</h2>
 
       <div className={styles.chart}>
         <ResponsiveContainer width="100%" height="100%" debounce={175}>
@@ -99,6 +99,6 @@ export const Chart = ({ ridershipSummary, selectedDate, setSelectedDate }: Chart
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </section>
   );
 };

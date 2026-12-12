@@ -186,7 +186,7 @@ export const Dashboard = () => {
           setFilterStation={setFilterStation}
         />
 
-        <div className={styles.main}>
+        <section className={styles.main}>
           <DataCards
             ridershipSummary={ridershipSummary}
             selectedDate={selectedDate}
@@ -208,18 +208,18 @@ export const Dashboard = () => {
             selectedDate={selectedDate}
             setSelectedDate={setSelectedDate}
           />
-        </div>
-
-        <Drawer
-          selectedStation={selectedStation}
-          setSelectedStation={setSelectedStation}
-          filterStation={filterStation}
-          setFilterStation={setFilterStation}
-          setSelectedLines={setSelectedLines}
-          setSelectedDate={setSelectedDate}
-          setSelectedDays={setSelectedDays}
-        />
+        </section>
       </section>
+
+      <Drawer
+        selectedStation={selectedStation}
+        setSelectedStation={setSelectedStation}
+        filterStation={filterStation}
+        setFilterStation={setFilterStation}
+        setSelectedLines={setSelectedLines}
+        setSelectedDate={setSelectedDate}
+        setSelectedDays={setSelectedDays}
+      />
     </div>
   );
 };

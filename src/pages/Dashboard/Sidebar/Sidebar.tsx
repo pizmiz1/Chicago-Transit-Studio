@@ -101,9 +101,9 @@ export const Sidebar = ({
 
   return (
     <aside className={styles.container}>
-      <div className={styles.filtersContainer}>
-        <div className={styles.activeFiltersContainer}>
-          <p className={styles.filtersText}>{showFilters ? "Active Filters" : "Filters"}</p>
+      <section className={styles.filtersContainer}>
+        <header className={styles.activeFiltersContainer}>
+          <h2 className={styles.filtersText}>{showFilters ? "Active Filters" : "Filters"}</h2>
 
           <AnimatePresence initial={false}>
             {showFilters && (
@@ -121,8 +121,8 @@ export const Sidebar = ({
               </motion.button>
             )}
           </AnimatePresence>
-        </div>
-      </div>
+        </header>
+      </section>
 
       <AnimatePresence initial={false}>
         {showFilters && (
@@ -234,27 +234,28 @@ export const Sidebar = ({
         )}
       </AnimatePresence>
 
-      <div className={styles.additionalFiltersContainer}>
-        <p className={styles.linesText}>Lines</p>
-        <div className={styles.linesContainer}>
+      <section className={styles.additionalFiltersContainer}>
+        <h2 className={styles.linesText}>Lines</h2>
+        <ul className={styles.linesContainer}>
           {stationLineFieldsList.map((curr) => {
             return (
-              <button
-                key={curr[1]}
-                type="button"
-                onClick={() => {
-                  selectLine(curr[1]);
-                }}
-                className={`${styles.lineChip} ${selectedLines?.includes(curr[1]) ? styles.selected : ""}`}
-              >
-                <LineChip line={curr[1]} />
-              </button>
+              <li key={curr[1]}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectLine(curr[1]);
+                  }}
+                  className={`${styles.lineChip} ${selectedLines?.includes(curr[1]) ? styles.selected : ""}`}
+                >
+                  <LineChip line={curr[1]} />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        <p className={styles.daysText}>Day</p>
-        <div className={styles.daysContainer}>
+        <h2 className={styles.daysText}>Day</h2>
+        <fieldset className={styles.daysContainer}>
           {dayTypes.map((curr) => {
             return (
               <label key={curr.day} className={styles.dayOption}>
@@ -270,8 +271,8 @@ export const Sidebar = ({
               </label>
             );
           })}
-        </div>
-      </div>
+        </fieldset>
+      </section>
     </aside>
   );
 };

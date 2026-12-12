@@ -18,6 +18,12 @@
   }
 }
 
+.listItem {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .searchPopoverSection {
   display: flex;
   flex-direction: column;
@@ -41,7 +47,7 @@
   flex-direction: column;
   align-items: center;
 
-  > .stationContainer:last-child {
+  > .listItem:last-child {
     margin-bottom: 0.8rem;
   }
 }
@@ -80,8 +86,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
 
-  > .alertContainer:last-child {
+  > .listItem:last-child {
     margin-bottom: 1rem;
   }
 }
