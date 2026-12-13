@@ -15,7 +15,6 @@
     content: "";
     position: absolute;
     top: -10px;
-    left: 50%;
     width: 18px;
     height: 18px;
     background-color: inherit;
@@ -23,5 +22,23 @@
     border-left: 1px solid $border;
     transform: rotate(45deg);
     z-index: -1;
+  }
+}
+
+.middleArrow {
+  &::before {
+    left: 50%;
+  }
+}
+
+.rightArrow {
+  &::before {
+    left: 75%;
+  }
+}
+
+.headerArrow {
+  &::before {
+    background-color: #242f41;
   }
 }

@@ -19,7 +19,7 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
   const { stations } = useData();
 
   return (
-    <Popover isVisible={visible} onDismiss={onDismiss} style={{ top: "90%", left: "35.25%" }}>
+    <Popover isVisible={visible} onDismiss={onDismiss} style={{ top: "100%", left: "35.25%" }}>
       <section className={styles.searchPopoverSection}>
         <h2 className={styles.searchPopoverSectionHeaderText}>Stations</h2>
         <ul className={styles.stationResultsList}>

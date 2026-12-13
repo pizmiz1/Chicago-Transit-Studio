@@ -19,6 +19,7 @@ interface DataCardsProps {
   setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
   setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
   searchPopoverVisible: boolean;
+  statusPopoverVisible: boolean;
 }
 
 export const DataCards = ({
@@ -30,6 +31,7 @@ export const DataCards = ({
   setSelectedLines,
   setFilterStation,
   searchPopoverVisible,
+  statusPopoverVisible,
 }: DataCardsProps) => {
   const { lineAlerts, stations } = useData();
 
@@ -132,7 +134,7 @@ export const DataCards = ({
         selected={alertsSelected}
         onClick={alertsSelect}
         onPointerDown={(event) => {
-          if (!searchPopoverVisible) {
+          if (!searchPopoverVisible && !statusPopoverVisible) {
             event.stopPropagation();
           }
         }}
@@ -147,7 +149,7 @@ export const DataCards = ({
         selected={peakStationSelected}
         onClick={peakStationSelect}
         onPointerDown={(event) => {
-          if (!searchPopoverVisible) {
+          if (!searchPopoverVisible && !statusPopoverVisible) {
             event.stopPropagation();
           }
         }}
@@ -163,7 +165,7 @@ export const DataCards = ({
         onDismiss={() => {
           setAlertsSelected(false);
         }}
-        arrow={true}
+        middleArrow={true}
         style={{ top: "calc(100% + 14px)", left: "33.9%" }}
       >
         {orderedLineAlerts.slice(0, 4).map((curr, index) => {

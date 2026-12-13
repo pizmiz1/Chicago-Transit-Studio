@@ -9,6 +9,7 @@ type LoadStatus = "initial" | "background" | "complete" | "error";
 interface Data {
   ridership: Ridership[];
   ridershipLoadStatus: LoadStatus;
+  ridershipProgress: number;
   ridershipError: string | undefined;
   stations: Station[];
   stationsLoading: boolean;
@@ -58,6 +59,7 @@ const fetchRidershipPage = async (offset: number, signal: AbortSignal): Promise<
 export const DataProvider = ({ children }: DataProviderProps) => {
   const [ridership, setRidership] = useState<Ridership[]>([]);
   const [ridershipLoadStatus, setRidershipLoadStatus] = useState<LoadStatus>("initial");
+  const [ridershipProgress, setRidershipProgress] = useState<number>(0);
   const [ridershipError, setRidershipError] = useState<string>();
 
   const [stations, setStations] = useState<Station[]>([]);
@@ -79,8 +81,11 @@ export const DataProvider = ({ children }: DataProviderProps) => {
           return;
         }
 
+        let loadedRows = firstPage.length;
+
         setRidership(firstPage);
-        if (firstPage.length < ridershipPageSize) {
+        setRidershipProgress((loadedRows / ridershipMaxRows) * 100);
+        if (loadedRows < ridershipPageSize) {
           setRidershipLoadStatus("complete");
           return;
         }
@@ -93,7 +98,10 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             return;
           }
 
-          setRidership((curr) => [...curr, ...page]);
+          loadedRows = loadedRows + page.length;
+
+          setRidership((previous) => [...previous, ...page]);
+          setRidershipProgress((loadedRows / ridershipMaxRows) * 100);
           if (page.length < ridershipPageSize) {
             break;
           }
@@ -259,6 +267,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
   const value: Data = {
     ridership: ridership,
     ridershipLoadStatus: ridershipLoadStatus,
+    ridershipProgress: ridershipProgress,
     ridershipError: ridershipError,
     stations: stations,
     stationsLoading: stationsLoading,

@@ -1,6 +1,6 @@
 .container {
   position: relative;
-  height: 7rem;
+  height: 6rem;
   border-bottom: 1px solid $border;
 
   display: flex;
@@ -70,6 +70,7 @@
 }
 
 .statusContainer {
+  position: relative;
   flex: 1;
   display: flex;
   justify-content: flex-end;
@@ -83,6 +84,20 @@
   padding: 1rem 2rem;
   background-color: $card-hover;
   border-radius: 1.6rem;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    background-color: $card-active;
+    border-color: $border-hover;
+  }
+
+  &.selected {
+    background-color: $card-active;
+    border-color: $border-hover;
+  }
 }
 
 .statusDot {

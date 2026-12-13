@@ -7,10 +7,12 @@ interface PopoverProps {
   isVisible: boolean;
   onDismiss: () => void;
   style?: CSSProperties;
-  arrow?: boolean;
+  headerArrow?: boolean;
+  middleArrow?: boolean;
+  rightArrow?: boolean;
 }
 
-export const Popover = ({ children, isVisible, onDismiss, style, arrow }: PopoverProps) => {
+export const Popover = ({ children, isVisible, onDismiss, style, headerArrow, middleArrow, rightArrow }: PopoverProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export const Popover = ({ children, isVisible, onDismiss, style, arrow }: Popove
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.96 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
-          className={`${styles.container} ${arrow ? styles.arrow : ""}`}
+          className={`${styles.container} ${middleArrow || rightArrow ? styles.arrow : ""} ${middleArrow ? styles.middleArrow : ""} ${rightArrow ? styles.rightArrow : ""} ${headerArrow ? styles.headerArrow : ""}`}
           style={style}
         >
           {children}

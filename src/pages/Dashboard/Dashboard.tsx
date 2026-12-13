@@ -20,6 +20,7 @@ export const Dashboard = () => {
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedDays, setSelectedDays] = useState<DayType[] | undefined>();
   const [searchPopoverVisible, setSearchPopoverVisible] = useState(false);
+  const [statusPopoverVisible, setStatusPopoverVisible] = useState(false);
   const [filterStation, setFilterStation] = useState<Station | undefined>();
 
   const ridershipRows = useMemo(() => {
@@ -170,6 +171,8 @@ export const Dashboard = () => {
         setSearchPopoverVisible={setSearchPopoverVisible}
         setSelectedStation={setSelectedStation}
         setFilterStation={setFilterStation}
+        statusPopoverVisible={statusPopoverVisible}
+        setStatusPopoverVisible={setStatusPopoverVisible}
       />
 
       <section className={styles.content}>
@@ -196,6 +199,7 @@ export const Dashboard = () => {
             setSelectedLines={setSelectedLines}
             setFilterStation={setFilterStation}
             searchPopoverVisible={searchPopoverVisible}
+            statusPopoverVisible={statusPopoverVisible}
           />
 
           <Chart ridershipSummary={ridershipSummary} selectedDate={selectedDate} setSelectedDate={setSelectedDate} />

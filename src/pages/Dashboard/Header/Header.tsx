@@ -7,15 +7,25 @@ import type { Station } from "../../../types/station";
 import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
 import type { SearchLineAlert } from "../../../types/lineAlert";
 import { SearchPopover } from "./SearchPopover";
+import { StatusPopover } from "./StatusPopover";
 
 interface HeaderProps {
   searchPopoverVisible: boolean;
   setSearchPopoverVisible: Dispatch<SetStateAction<boolean>>;
+  statusPopoverVisible: boolean;
+  setStatusPopoverVisible: Dispatch<SetStateAction<boolean>>;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
   setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
 }
 
-export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelectedStation, setFilterStation }: HeaderProps) => {
+export const Header = ({
+  searchPopoverVisible,
+  setSearchPopoverVisible,
+  statusPopoverVisible,
+  setStatusPopoverVisible,
+  setSelectedStation,
+  setFilterStation,
+}: HeaderProps) => {
   const { ridership, stations, ridershipLoadStatus, lineAlerts } = useData();
 
   const [search, setSearch] = useState("");
@@ -112,9 +122,18 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
         </label>
       </search>
 
-      <section className={styles.statusContainer}>
-        <div className={styles.statusBox}>
-          <div
+      <div className={styles.statusContainer}>
+        <button
+          type="button"
+          onPointerDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={() => {
+            setStatusPopoverVisible((prev) => !prev);
+          }}
+          className={`${styles.statusBox} ${statusPopoverVisible ? styles.selected : ""}`}
+        >
+          <span
             className={`${styles.statusDot} ${ridershipLoadStatus === "complete" ? styles.liveDot : ridershipLoadStatus === "error" ? styles.errorDot : styles.loadingDot}`}
           />
           <p className={styles.statusText}>
@@ -124,8 +143,15 @@ export const Header = ({ searchPopoverVisible, setSearchPopoverVisible, setSelec
                 ? "Error"
                 : "Syncing..."}
           </p>
-        </div>
-      </section>
+        </button>
+
+        <StatusPopover
+          isVisible={statusPopoverVisible}
+          onDismiss={() => {
+            setStatusPopoverVisible(false);
+          }}
+        />
+      </div>
 
       <SearchPopover
         visible={searchPopoverVisible}
