@@ -223,11 +223,38 @@ export const getOrderedLineAlerts = (lineAlerts: LineAlert[]) => {
   );
 };
 
-export function formatDisplayDate(isoDate: string): string {
+export const formatDisplayDate = (isoDate: string): string => {
   // Expects "YYYY-MM-DD" (e.g., "2024-08-29")
   const [year, month, day] = isoDate.split("-");
   const monthLabel = MONTHS[Number(month) - 1];
   if (!year || !monthLabel || !day) return isoDate;
 
   return `${monthLabel} ${Number(day)}, ${year}`;
-}
+};
+
+export const formatTimeDisplay = (timestamp: number) => {
+  const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
+    numeric: "always",
+  });
+  const seconds = (timestamp - Date.now()) / 1000;
+  const absoluteSeconds = Math.abs(seconds);
+  let displayTime: string;
+
+  if (absoluteSeconds < 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds), "second");
+  } else if (absoluteSeconds < 60 * 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / 60), "minute");
+  } else if (absoluteSeconds < 24 * 60 * 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / 3600), "hour");
+  } else if (absoluteSeconds < 7 * 24 * 60 * 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / 86400), "day");
+  } else if (absoluteSeconds < 30 * 24 * 60 * 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / 604800), "week");
+  } else if (absoluteSeconds < 365 * 24 * 60 * 60) {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / (30 * 86400)), "month");
+  } else {
+    displayTime = relativeTimeFormatter.format(Math.round(seconds / (365 * 86400)), "year");
+  }
+
+  return displayTime;
+};

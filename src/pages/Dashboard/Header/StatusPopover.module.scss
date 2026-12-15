@@ -1,3 +1,5 @@
+$endpoint-pending: #65aefd;
+
 .headerContainer {
   display: flex;
   align-items: center;
@@ -152,6 +154,73 @@
 .endpointsHeaderText {
   font-size: 2rem;
   font-weight: 500;
+}
+
+.endpointContainer {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.endpointFetchContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.endpointNameText {
+  font-size: 1.8rem;
+}
+
+.endpointStatusContainer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid currentColor;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+}
+
+.pending {
+  color: $endpoint-pending;
+  background-color: #1f3656;
+}
+
+.ok {
+  color: $status-good;
+  background-color: rgba($status-good, 0.25);
+}
+
+.error {
+  color: $status-warn;
+  background-color: rgba($status-warn, 0.25);
+}
+
+.endpointStatusText {
+  font-size: 1.5rem;
+}
+
+.endpointErrorText {
+  font-size: 1.5rem;
+  color: $text-muted-light;
+}
+
+.endpointErrorBtn {
+  font-size: 1.5rem;
+  color: $endpoint-pending;
+
+  transition:
+    color 0.2s ease-out,
+    scale 0.1s ease-out;
+
+  &:hover {
+    color: #87c9f8;
+  }
+
+  &:active {
+    scale: 0.95;
+  }
 }
 
 // Animations

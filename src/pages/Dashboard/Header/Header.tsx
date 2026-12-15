@@ -9,6 +9,8 @@ import type { SearchLineAlert } from "../../../types/lineAlert";
 import { SearchPopover } from "./SearchPopover";
 import { StatusPopover } from "./StatusPopover";
 
+type loadingStates = "Loading" | "Error" | "Complete";
+
 interface HeaderProps {
   searchPopoverVisible: boolean;
   setSearchPopoverVisible: Dispatch<SetStateAction<boolean>>;
@@ -26,7 +28,8 @@ export const Header = ({
   setSelectedStation,
   setFilterStation,
 }: HeaderProps) => {
-  const { ridership, stations, ridershipLoadStatus, lineAlerts } = useData();
+  const { ridership, stations, ridershipLoadStatus, ridershipError, lineAlertsLoading, lineAlertsError, stationsLoading, stationsError, lineAlerts } =
+    useData();
 
   const [search, setSearch] = useState("");
 
@@ -37,6 +40,16 @@ export const Header = ({
   const orderedLineAlerts = useMemo(() => {
     return getOrderedLineAlerts(lineAlerts);
   }, [lineAlerts]);
+
+  let loadingState: loadingStates = "Loading";
+
+  if (ridershipLoadStatus === "initial" || ridershipLoadStatus === "background" || stationsLoading || lineAlertsLoading) {
+    loadingState = "Loading";
+  } else if (ridershipError || stationsError || lineAlertsError) {
+    loadingState = "Error";
+  } else {
+    loadingState = "Complete";
+  }
 
   const query = search.trim().toLowerCase();
 
@@ -134,14 +147,10 @@ export const Header = ({
           className={`${styles.statusBox} ${statusPopoverVisible ? styles.selected : ""}`}
         >
           <span
-            className={`${styles.statusDot} ${ridershipLoadStatus === "complete" ? styles.liveDot : ridershipLoadStatus === "error" ? styles.errorDot : styles.loadingDot}`}
+            className={`${styles.statusDot} ${loadingState === "Complete" ? styles.liveDot : loadingState === "Error" ? styles.errorDot : styles.loadingDot}`}
           />
           <p className={styles.statusText}>
-            {ridershipLoadStatus === "complete"
-              ? `Live • ${ridership.length.toLocaleString()} Rows`
-              : ridershipLoadStatus === "error"
-                ? "Error"
-                : "Syncing..."}
+            {loadingState === "Complete" ? `Live • ${ridership.length.toLocaleString()} Rows` : loadingState === "Error" ? "Error" : "Syncing..."}
           </p>
         </button>
 

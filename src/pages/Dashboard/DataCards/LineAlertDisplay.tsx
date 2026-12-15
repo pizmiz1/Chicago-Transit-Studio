@@ -2,7 +2,7 @@ import { LineChip } from "../../../components/LineChip";
 import { type LineAlert } from "../../../types/lineAlert";
 import { serviceIdsToLinesMap } from "../../../types/lines";
 import styles from "./LineAlertDisplay.module.scss";
-import { getLineAlertType, matchLineAlertToStationName } from "../../../helpers/dataHelper";
+import { formatTimeDisplay, getLineAlertType, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 
 interface LineAlertDisplayProps {
   lineAlert: LineAlert;
@@ -15,38 +15,8 @@ export const LineAlertDisplay = ({ lineAlert, selected, onClick }: LineAlertDisp
   const lineColors = affectedServiceIds.map((curr) => serviceIdsToLinesMap[curr]);
 
   const alertType = getLineAlertType(lineAlert);
-
   const stationText = matchLineAlertToStationName(lineAlert);
-
-  const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
-    numeric: "always",
-  });
-
-  const timestamp = new Date(lineAlert.EventStart).getTime();
-
-  if (Number.isNaN(timestamp)) {
-    return "Unknown start time";
-  }
-
-  const seconds = (timestamp - Date.now()) / 1000;
-  const absoluteSeconds = Math.abs(seconds);
-  let displayTime: string;
-
-  if (absoluteSeconds < 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds), "second");
-  } else if (absoluteSeconds < 60 * 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / 60), "minute");
-  } else if (absoluteSeconds < 24 * 60 * 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / 3600), "hour");
-  } else if (absoluteSeconds < 7 * 24 * 60 * 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / 86400), "day");
-  } else if (absoluteSeconds < 30 * 24 * 60 * 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / 604800), "week");
-  } else if (absoluteSeconds < 365 * 24 * 60 * 60) {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / (30 * 86400)), "month");
-  } else {
-    displayTime = relativeTimeFormatter.format(Math.round(seconds / (365 * 86400)), "year");
-  }
+  const displayTime = formatTimeDisplay(new Date(lineAlert.EventStart).getTime());
 
   return (
     <button

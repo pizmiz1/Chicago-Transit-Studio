@@ -4,6 +4,14 @@ import { useData } from "../../../store/DataContext";
 import { RefreshCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { formatTimeDisplay } from "../../../helpers/dataHelper";
+
+type endpointStatus = "Fetching..." | "Error" | "OK";
+
+interface endpoint {
+  name: string;
+  status: endpointStatus;
+}
 
 interface StatusPopoverProps {
   isVisible: boolean;
@@ -11,38 +19,85 @@ interface StatusPopoverProps {
 }
 
 export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
-  const { ridershipLoadStatus, ridershipProgress } = useData();
+  const {
+    ridershipLoadStatus,
+    ridershipError,
+    ridershipProgress,
+    ridershipFetch,
+    stationsLoading,
+    stationsError,
+    stationsFetch,
+    lineAlertsLoading,
+    lineAlertsError,
+    lineAlertsFetch,
+  } = useData();
 
   const [loadTime, setLoadTime] = useState<number | undefined>();
+  const [finishDisplayTime, setFinishDisplayTime] = useState<string>("Just now");
 
-  const startTime = useRef<number | undefined>(performance.now());
+  const startTime = useRef<number | undefined>(undefined);
+  const finishDisplayTimeInterval = useRef<number | undefined>(undefined);
 
   const progress = Math.min(100, Math.max(0, ridershipProgress));
   const radius = 9.5;
 
-  const loading = ridershipLoadStatus === "initial" || ridershipLoadStatus === "background";
+  const ridershipLoading = ridershipLoadStatus === "initial" || ridershipLoadStatus === "background";
+  const endpoints: endpoint[] = [
+    {
+      name: "Ridership Feed",
+      status: ridershipLoading ? "Fetching..." : ridershipError ? "Error" : "OK",
+    },
+    {
+      name: "Train Stations & Lines",
+      status: stationsLoading ? "Fetching..." : stationsError ? "Error" : "OK",
+    },
+    {
+      name: "Service Alerts",
+      status: lineAlertsLoading ? "Fetching..." : lineAlertsError ? "Error" : "OK",
+    },
+  ];
 
   useEffect(() => {
-    if (loading || !startTime.current) {
+    if (ridershipLoading || !startTime.current) {
+      startTime.current = performance.now();
+      window.clearInterval(finishDisplayTimeInterval.current);
       return;
     }
 
     const endTime = performance.now();
+    const finishedAt = Date.now();
+
     setLoadTime(Math.round(endTime - startTime.current));
-    startTime.current = undefined;
-  }, [loading]);
+    setFinishDisplayTime("Just now");
+
+    finishDisplayTimeInterval.current = window.setInterval(() => {
+      setFinishDisplayTime(formatTimeDisplay(finishedAt));
+    }, 30000);
+
+    return () => {
+      window.clearInterval(finishDisplayTimeInterval.current);
+    };
+  }, [ridershipLoading]);
 
   return (
     <Popover isVisible={isVisible} onDismiss={onDismiss} style={{ top: "135%", width: "48rem" }} rightArrow={true} headerArrow={true}>
       <header className={styles.headerContainer}>
         <h2 className={styles.headerText}>Data Status</h2>
-        {loading ? (
+        {ridershipLoading || stationsLoading || lineAlertsLoading ? (
           <div className={styles.headerRefreshingContainer}>
             <div className={styles.headerRefreshingSpinner} />
             <p className={styles.headerRefreshingText}>Refreshing...</p>
           </div>
         ) : (
-          <button type="button" className={styles.headerRefreshContainer}>
+          <button
+            type="button"
+            className={styles.headerRefreshContainer}
+            onClick={() => {
+              ridershipFetch();
+              stationsFetch();
+              lineAlertsFetch();
+            }}
+          >
             <RefreshCw size={17} color="#cbd5e1" />
             <p className={styles.headerRefreshText}>Refresh</p>
           </button>
@@ -51,7 +106,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
 
       <section className={styles.content}>
         <AnimatePresence mode="wait" initial={false}>
-          {loading ? (
+          {ridershipLoading || ridershipLoadStatus === "error" ? (
             <motion.div
               key="loading"
               className={styles.fetchContainer}
@@ -127,7 +182,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
-                    {progress < 100 && <span className={styles.fetchPulse} />}
+                    <span className={styles.fetchPulse} />
                   </motion.div>
                 </motion.div>
               </div>
@@ -165,7 +220,9 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
               </div>
               <div className={styles.fetchInfoContainer}>
                 <h2 className={styles.fetchHeaderText}>Connected&nbsp;•&nbsp;50,000 records loaded</h2>
-                <p className={styles.fetchDescriptionText}>Last synced: Just now ({loadTime}ms)</p>
+                <p className={styles.fetchDescriptionText}>
+                  Last synced: {finishDisplayTime} ({loadTime && loadTime > 1000 ? Math.round(loadTime / 1000).toString() + "s" : loadTime + "ms"})
+                </p>
               </div>
             </motion.div>
           )}
@@ -173,6 +230,47 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
 
         <div className={styles.endpointsContainer}>
           <h2 className={styles.endpointsHeaderText}>Endpoints Log</h2>
+          <ul>
+            {endpoints.map((curr, index) => {
+              return (
+                <li key={index} className={styles.endpointContainer}>
+                  <div className={styles.endpointFetchContainer}>
+                    <p className={styles.endpointNameText}>{curr.name}</p>
+                    <div
+                      className={`${styles.endpointStatusContainer} ${curr.status === "Fetching..." ? styles.pending : ""} ${curr.status === "OK" ? styles.ok : ""} ${curr.status === "Error" ? styles.error : ""}`}
+                    >
+                      {curr.status === "Fetching..." && <div className={styles.headerRefreshingSpinner} />}
+                      <p className={styles.endpointStatusText}>{curr.status}</p>
+                    </div>
+                  </div>
+                  {index === 0 && ridershipError && (
+                    <div className={styles.endpointFetchContainer}>
+                      <p className={styles.endpointErrorText}>{ridershipError}</p>
+                      <button type="button" className={styles.endpointErrorBtn} onClick={ridershipFetch}>
+                        Retry
+                      </button>
+                    </div>
+                  )}
+                  {index === 1 && stationsError && (
+                    <div className={styles.endpointFetchContainer}>
+                      <p className={styles.endpointErrorText}>{stationsError}</p>
+                      <button type="button" className={styles.endpointErrorBtn} onClick={stationsFetch}>
+                        Retry
+                      </button>
+                    </div>
+                  )}
+                  {index === 2 && lineAlertsError && (
+                    <div className={styles.endpointFetchContainer}>
+                      <p className={styles.endpointErrorText}>{lineAlertsError}</p>
+                      <button type="button" className={styles.endpointErrorBtn} onClick={lineAlertsFetch}>
+                        Retry
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
     </Popover>
