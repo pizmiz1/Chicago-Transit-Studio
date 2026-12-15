@@ -308,29 +308,15 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     }
   };
 
-  // Ridership
   useEffect(() => {
+    // TODO - Skeleton Loaders Testing
     ridershipFetch();
-
-    return () => {
-      ridershipControllerRef.current?.abort();
-    };
-  }, []);
-
-  // Stations
-  useEffect(() => {
     stationsFetch();
-
-    return () => {
-      stationsControllerRef.current?.abort();
-    };
-  }, []);
-
-  // Line Alerts
-  useEffect(() => {
     lineAlertsFetch();
 
     return () => {
+      ridershipControllerRef.current?.abort();
+      stationsControllerRef.current?.abort();
       lineAlertsControllerRef.current?.abort();
       clearTimeout(lineAlertsInterval.current);
     };

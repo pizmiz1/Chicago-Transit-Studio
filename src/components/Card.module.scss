@@ -33,3 +33,7 @@
 .container {
   @include card;
 }
+
+.skeleton {
+  @include skeleton;
+}

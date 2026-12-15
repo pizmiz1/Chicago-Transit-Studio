@@ -9,6 +9,7 @@ import { LineAlertDisplay } from "./LineAlertDisplay";
 import { findAlertForStation, getOrderedLineAlerts, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 import type { LineAlert } from "../../../types/lineAlert";
 import type { RidershipSummary } from "../../../types/ridership";
+import { motion } from "motion/react";
 
 interface DataCardsProps {
   ridershipSummary: RidershipSummary;
@@ -33,7 +34,7 @@ export const DataCards = ({
   searchPopoverVisible,
   statusPopoverVisible,
 }: DataCardsProps) => {
-  const { lineAlerts, stations } = useData();
+  const { ridership, lineAlerts, stations } = useData();
 
   const [alertsSelected, setAlertsSelected] = useState(false);
   const [selectedAlertIndex, setSelectedAlertIndex] = useState<number | undefined>();
@@ -123,14 +124,18 @@ export const DataCards = ({
 
   return (
     <section className={styles.container}>
-      <Card style={{ flex: 1 }}>
-        <div className={styles.cardContainer}>
-          <div className={styles.headerText}>Total Filtered Ridership:</div>
-          <div className={styles.dataText}>{rides?.toLocaleString("en-US")}</div>
-        </div>
+      <Card className={styles.card} loading={ridership.length === 0}>
+        {ridership.length > 0 && (
+          <motion.div className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+            <div className={styles.headerText}>Total Filtered Ridership:</div>
+            <div className={styles.dataText}>{rides?.toLocaleString("en-US")}</div>
+          </motion.div>
+        )}
       </Card>
+
       <Card
-        style={{ flex: 1 }}
+        className={styles.card}
+        loading={lineAlerts.length === 0}
         selected={alertsSelected}
         onClick={alertsSelect}
         onPointerDown={(event) => {
@@ -139,13 +144,17 @@ export const DataCards = ({
           }
         }}
       >
-        <span className={styles.cardContainer}>
-          <span className={styles.headerText}>Active Service Alerts:</span>
-          <span className={styles.dataText}>{orderedLineAlerts.length} Alerts</span>
-        </span>
+        {lineAlerts.length > 0 && (
+          <motion.span className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+            <span className={styles.headerText}>Active Service Alerts:</span>
+            <span className={styles.dataText}>{orderedLineAlerts.length} Alerts</span>
+          </motion.span>
+        )}
       </Card>
+
       <Card
-        style={{ flex: 1 }}
+        className={styles.card}
+        loading={stations.length === 0 || ridership.length === 0}
         selected={peakStationSelected}
         onClick={peakStationSelect}
         onPointerDown={(event) => {
@@ -154,10 +163,12 @@ export const DataCards = ({
           }
         }}
       >
-        <span className={styles.cardContainer}>
-          <span className={styles.headerText}>Peak Station:</span>
-          <span className={styles.dataText}>{peakStation?.station_name ?? "Loading..."}</span>
-        </span>
+        {stations.length > 0 && ridership.length > 0 && (
+          <motion.span className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+            <span className={styles.headerText}>Peak Station:</span>
+            <span className={styles.dataText}>{peakStation?.station_name ?? "Loading..."}</span>
+          </motion.span>
+        )}
       </Card>
 
       <Popover
