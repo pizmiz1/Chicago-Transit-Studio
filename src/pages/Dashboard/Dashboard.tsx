@@ -170,6 +170,7 @@ export const Dashboard = () => {
         searchPopoverVisible={searchPopoverVisible}
         setSearchPopoverVisible={setSearchPopoverVisible}
         setSelectedStation={setSelectedStation}
+        setSelectedLines={setSelectedLines}
         setFilterStation={setFilterStation}
         statusPopoverVisible={statusPopoverVisible}
         setStatusPopoverVisible={setStatusPopoverVisible}

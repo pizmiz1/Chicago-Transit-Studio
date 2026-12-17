@@ -17,7 +17,7 @@ export const Card = ({ children, style, className, selected, onClick, disabled, 
     return (
       <button
         type="button"
-        className={`${styles.btn} ${loading ? styles.skeleton : ""} ${selected ? styles.selected : ""} ${disabled ? styles.disabled : ""} ${className ?? ""}`}
+        className={`${styles.btn} ${loading ? "skeleton" : ""} ${selected ? styles.selected : ""} ${disabled ? styles.disabled : ""} ${className ?? ""}`}
         style={style}
         aria-pressed={selected}
         onClick={onClick}
@@ -30,7 +30,7 @@ export const Card = ({ children, style, className, selected, onClick, disabled, 
   }
 
   return (
-    <div className={`${styles.container} ${loading ? styles.skeleton : ""} ${className ?? ""}`} style={style}>
+    <div className={`${styles.container} ${loading ? "skeleton" : ""} ${className ?? ""}`} style={style}>
       {children}
     </div>
   );

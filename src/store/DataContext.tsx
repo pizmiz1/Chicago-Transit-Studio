@@ -309,7 +309,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
   };
 
   useEffect(() => {
-    // TODO - Skeleton Loaders Testing
     ridershipFetch();
     stationsFetch();
     lineAlertsFetch();

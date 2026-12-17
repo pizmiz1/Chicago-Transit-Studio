@@ -7,6 +7,7 @@ import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type 
 import { LineChip } from "../../../components/LineChip";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { motion } from "motion/react";
 
 const features = tableFeatures({
   rowSortingFeature: rowSortingFeature,
@@ -90,6 +91,7 @@ export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, f
   const userSelected = useRef(false);
 
   const data = ridershipSummary.filteredRows;
+  const tableLoading = data.length === 0;
 
   const table = useTable({
     features: features,
@@ -170,60 +172,70 @@ export const Table = ({ ridershipSummary, selectedStation, setSelectedStation, f
   }, [data, selectedStation, selectedDate, filterStation]);
 
   return (
-    <section className={styles.viewport}>
-      <div className={styles.header}>
-        {table.getHeaderGroups().map((headerGroup) => {
-          return (
-            <div className={styles.gridRow} key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const sortDirection = header.column.getIsSorted();
-
-                return (
-                  <div className={styles.headerCell} key={header.id}>
-                    <button className={styles.headerCellContent} onClick={header.column.getToggleSortingHandler()}>
-                      <table.FlexRender header={header} />
-                      <span className={`${styles.sortButton} ${sortDirection ? styles.selected : ""}`}>
-                        {sortDirection === "desc" ? <ArrowDown size={20} /> : <ArrowUp size={20} />}
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-
-      <div ref={scrollRef} className={styles.rowsViewport}>
-        <div className={styles.spacer} style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
-          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-            const row = rows[virtualRow.index];
-
+    <section className={`${styles.viewport} ${tableLoading ? "skeleton" : ""}`}>
+      {!tableLoading && (
+        <motion.div className={styles.header} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+          {table.getHeaderGroups().map((headerGroup) => {
             return (
-              <button
-                className={`${styles.gridRow} ${styles.dataRow} ${row.original.id === selectedRowId ? styles.selected : ""}`}
-                type="button"
-                key={virtualRow.key}
-                style={{
-                  height: `${virtualRow.size}px`,
-                  transform: `translateY(${virtualRow.start}px)`,
-                }}
-                onClick={() => {
-                  rowSelect(row.original);
-                }}
-              >
-                {row.getAllCells().map((cell) => {
+              <div className={styles.gridRow} key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  const sortDirection = header.column.getIsSorted();
+
                   return (
-                    <span className={styles.cell} key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </span>
+                    <div className={styles.headerCell} key={header.id}>
+                      <button className={styles.headerCellContent} onClick={header.column.getToggleSortingHandler()}>
+                        <table.FlexRender header={header} />
+                        <span className={`${styles.sortButton} ${sortDirection ? styles.selected : ""}`}>
+                          {sortDirection === "desc" ? <ArrowDown size={20} /> : <ArrowUp size={20} />}
+                        </span>
+                      </button>
+                    </div>
                   );
                 })}
-              </button>
+              </div>
             );
           })}
-        </div>
-      </div>
+        </motion.div>
+      )}
+
+      {!tableLoading && (
+        <motion.div
+          ref={scrollRef}
+          className={styles.rowsViewport}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18 }}
+        >
+          <div className={styles.spacer} style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
+            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+              const row = rows[virtualRow.index];
+
+              return (
+                <button
+                  className={`${styles.gridRow} ${styles.dataRow} ${row.original.id === selectedRowId ? styles.selected : ""}`}
+                  type="button"
+                  key={virtualRow.key}
+                  style={{
+                    height: `${virtualRow.size}px`,
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }}
+                  onClick={() => {
+                    rowSelect(row.original);
+                  }}
+                >
+                  {row.getAllCells().map((cell) => {
+                    return (
+                      <span className={styles.cell} key={cell.id}>
+                        <table.FlexRender cell={cell} />
+                      </span>
+                    );
+                  })}
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 };

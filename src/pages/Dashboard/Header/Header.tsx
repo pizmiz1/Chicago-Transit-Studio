@@ -4,10 +4,11 @@ import { useData } from "../../../store/DataContext";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { averageRidesByStation, getLineAlertType, getOrderedLineAlerts, matchLineAlertToStationName } from "../../../helpers/dataHelper";
 import type { Station } from "../../../types/station";
-import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList } from "../../../types/lines";
-import type { SearchLineAlert } from "../../../types/lineAlert";
+import { lineNamesMap, serviceIdsToLinesMap, stationLineFieldsList, type Line } from "../../../types/lines";
+import type { LineAlert, SearchLineAlert } from "../../../types/lineAlert";
 import { SearchPopover } from "./SearchPopover";
 import { StatusPopover } from "./StatusPopover";
+import { motion } from "motion/react";
 
 type loadingStates = "Loading" | "Error" | "Complete";
 
@@ -17,6 +18,7 @@ interface HeaderProps {
   statusPopoverVisible: boolean;
   setStatusPopoverVisible: Dispatch<SetStateAction<boolean>>;
   setSelectedStation: Dispatch<SetStateAction<Station | undefined>>;
+  setSelectedLines: Dispatch<SetStateAction<Line[] | undefined>>;
   setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
 }
 
@@ -26,6 +28,7 @@ export const Header = ({
   statusPopoverVisible,
   setStatusPopoverVisible,
   setSelectedStation,
+  setSelectedLines,
   setFilterStation,
 }: HeaderProps) => {
   const { ridership, stations, ridershipLoadStatus, ridershipError, lineAlertsLoading, lineAlertsError, stationsLoading, stationsError, lineAlerts } =
@@ -40,6 +43,8 @@ export const Header = ({
   const orderedLineAlerts = useMemo(() => {
     return getOrderedLineAlerts(lineAlerts);
   }, [lineAlerts]);
+
+  const searchLoading = stations.length === 0 && lineAlerts.length === 0;
 
   let loadingState: loadingStates = "Loading";
 
@@ -94,8 +99,12 @@ export const Header = ({
       .filter((curr) => curr.matchesQuery === true);
   }
 
-  const selectStation = (station: Station) => {
-    setSelectedStation((prev) => (prev === station ? undefined : station));
+  const selectStation = (station: Station | undefined, alert: LineAlert | undefined) => {
+    if (station) {
+      setSelectedStation((prev) => (prev === station ? undefined : station));
+    } else if (alert) {
+      setSelectedLines(alert.ImpactedService?.Service?.map((curr) => serviceIdsToLinesMap[curr.ServiceId]));
+    }
     setFilterStation(undefined);
     setSearchPopoverVisible(false);
   };
@@ -110,28 +119,37 @@ export const Header = ({
       </div>
 
       <search className={styles.searchContainer}>
-        <label className={styles.searchBar}>
-          <Search className={styles.searchIcon} size={20} aria-hidden="true" />
-          <input
-            className={styles.searchInput}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              if (event.target.value.trim().length > 0) {
-                setSearchPopoverVisible(true);
-              } else {
-                setSearchPopoverVisible(false);
-              }
-            }}
-            onFocus={() => {
-              if (!searchPopoverVisible && search.trim().length > 0) {
-                setSearchPopoverVisible(true);
-              }
-            }}
-            type="search"
-            aria-label="Search stations, lines, or alerts"
-            placeholder="Search stations, lines, or alerts..."
-          />
+        <label className={`${styles.searchBar} ${searchLoading ? "skeleton" : ""}`}>
+          {!searchLoading && (
+            <>
+              <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
+                <Search className={styles.searchIcon} size={20} />
+              </motion.span>
+              <motion.input
+                className={styles.searchInput}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  if (event.target.value.trim().length > 0) {
+                    setSearchPopoverVisible(true);
+                  } else {
+                    setSearchPopoverVisible(false);
+                  }
+                }}
+                onFocus={() => {
+                  if (!searchPopoverVisible && search.trim().length > 0) {
+                    setSearchPopoverVisible(true);
+                  }
+                }}
+                disabled={searchLoading}
+                type="search"
+                placeholder="Search stations, lines, or alerts..."
+              />
+            </>
+          )}
         </label>
       </search>
 

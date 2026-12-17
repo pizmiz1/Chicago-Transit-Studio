@@ -1,7 +1,7 @@
 import { LineChip } from "../../../components/LineChip";
 import { Popover } from "../../../components/Popover";
 import { useData } from "../../../store/DataContext";
-import type { SearchLineAlert } from "../../../types/lineAlert";
+import type { LineAlert, SearchLineAlert } from "../../../types/lineAlert";
 import { stationLineFieldsList } from "../../../types/lines";
 import type { Station } from "../../../types/station";
 import styles from "./SearchPopover.module.scss";
@@ -9,7 +9,7 @@ import styles from "./SearchPopover.module.scss";
 interface SearchPopoverProps {
   visible: boolean;
   onDismiss: () => void;
-  onItemSelect: (station: Station) => void;
+  onItemSelect: (station: Station | undefined, alert: LineAlert | undefined) => void;
   filteredStations: Station[];
   filteredLineAlerts: SearchLineAlert[];
   ridesByStationId: Map<string, number>;
@@ -30,7 +30,7 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
                   type="button"
                   className={styles.stationContainer}
                   onClick={() => {
-                    onItemSelect(station);
+                    onItemSelect(station, undefined);
                   }}
                 >
                   <span className={styles.stationInfoContainer}>
@@ -67,9 +67,7 @@ export const SearchPopover = ({ visible, onDismiss, onItemSelect, filteredStatio
                   className={styles.alertContainer}
                   onClick={() => {
                     const station = stations.find((currStation) => currStation.station_name === curr.stationText);
-                    if (station) {
-                      onItemSelect(station);
-                    }
+                    onItemSelect(station, curr.alert);
                   }}
                 >
                   <curr.alertType.icon color={curr.alertType.color} size={30} />

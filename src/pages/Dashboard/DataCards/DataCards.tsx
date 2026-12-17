@@ -48,6 +48,9 @@ export const DataCards = ({
   const peakStation = selectedDate === undefined ? ridershipSummary.peakStation : ridershipSummary.peakStationByDate.get(selectedDate);
   const rides = selectedDate === undefined ? ridershipSummary.totalRides : (ridershipSummary.ridesByDate.get(selectedDate) ?? 0);
   const peakStationSelected = selectedStation !== undefined && peakStation !== undefined && selectedStation === peakStation;
+  const ridershipLoading = ridership.length === 0;
+  const lineAlertsLoading = lineAlerts.length === 0;
+  const peakStationLoading = stations.length === 0 || ridership.length === 0;
 
   const alertsSelect = () => {
     setAlertsSelected((prev) => !prev);
@@ -124,8 +127,8 @@ export const DataCards = ({
 
   return (
     <section className={styles.container}>
-      <Card className={styles.card} loading={ridership.length === 0}>
-        {ridership.length > 0 && (
+      <Card className={styles.card} loading={ridershipLoading}>
+        {!ridershipLoading && (
           <motion.div className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
             <div className={styles.headerText}>Total Filtered Ridership:</div>
             <div className={styles.dataText}>{rides?.toLocaleString("en-US")}</div>
@@ -135,7 +138,7 @@ export const DataCards = ({
 
       <Card
         className={styles.card}
-        loading={lineAlerts.length === 0}
+        loading={lineAlertsLoading}
         selected={alertsSelected}
         onClick={alertsSelect}
         onPointerDown={(event) => {
@@ -144,7 +147,7 @@ export const DataCards = ({
           }
         }}
       >
-        {lineAlerts.length > 0 && (
+        {!lineAlertsLoading && (
           <motion.span className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
             <span className={styles.headerText}>Active Service Alerts:</span>
             <span className={styles.dataText}>{orderedLineAlerts.length} Alerts</span>
@@ -154,7 +157,7 @@ export const DataCards = ({
 
       <Card
         className={styles.card}
-        loading={stations.length === 0 || ridership.length === 0}
+        loading={peakStationLoading}
         selected={peakStationSelected}
         onClick={peakStationSelect}
         onPointerDown={(event) => {
@@ -163,7 +166,7 @@ export const DataCards = ({
           }
         }}
       >
-        {stations.length > 0 && ridership.length > 0 && (
+        {!peakStationLoading && (
           <motion.span className={styles.cardContainer} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>
             <span className={styles.headerText}>Peak Station:</span>
             <span className={styles.dataText}>{peakStation?.station_name ?? "Loading..."}</span>
