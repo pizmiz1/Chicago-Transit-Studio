@@ -35,8 +35,8 @@ interface DataProviderProps {
 
 const DataContext = createContext<Data | null>(null);
 
-const ridershipEndpoint = "https://data.cityofchicago.org/resource/5neh-572f.json";
-const stationsEndpoint = "https://data.cityofchicago.org/resource/8pix-ypme.json";
+const ridershipEndpoint = "/api/cta/ridership";
+const stationsEndpoint = "/api/cta/stations";
 const lineAlertsEndpoint = "/api/cta/alerts?activeonly=true";
 const ridershipPageSize = 5000;
 const ridershipMaxRows = 50000;
