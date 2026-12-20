@@ -19,7 +19,7 @@ interface Data {
   lineAlerts: LineAlert[];
   lineAlertsLoading: boolean;
   lineAlertsError: string | undefined;
-  lineAlertsFetch: () => Promise<void>;
+  lineAlertsFreshFetch: () => Promise<void>;
 }
 
 interface LineAlertResponse {
@@ -236,14 +236,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     lineAlertsControllerRef.current = controller;
 
     try {
-      setLineAlerts([]);
-      setLineAlertsLoading(true);
-      setLineAlertsError(undefined);
-      if (lineAlertsInterval) {
-        clearTimeout(lineAlertsInterval.current);
-      }
-      lineAlertsInterval.current = undefined;
-
       const response = await fetchWithRetry(lineAlertsEndpoint, { signal: controller.signal, cache: "no-cache" });
       if (!response.ok) {
         throw new Error("CTA Line Alerts request failed");
@@ -303,15 +295,27 @@ export const DataProvider = ({ children }: DataProviderProps) => {
         return;
       }
 
-      setLineAlertsLoading(false);
       lineAlertsInterval.current = setTimeout(() => lineAlertsFetch(), lineAlertsPollInterval);
+      setLineAlertsLoading(false);
     }
+  };
+
+  const lineAlertsFreshFetch = async () => {
+    setLineAlerts([]);
+    setLineAlertsLoading(true);
+    setLineAlertsError(undefined);
+    if (lineAlertsInterval.current) {
+      clearTimeout(lineAlertsInterval.current);
+      lineAlertsInterval.current = undefined;
+    }
+
+    await lineAlertsFetch();
   };
 
   useEffect(() => {
     ridershipFetch();
     stationsFetch();
-    lineAlertsFetch();
+    lineAlertsFreshFetch();
 
     return () => {
       ridershipControllerRef.current?.abort();
@@ -334,7 +338,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     lineAlerts: lineAlerts,
     lineAlertsLoading: lineAlertsLoading,
     lineAlertsError: lineAlertsError,
-    lineAlertsFetch: lineAlertsFetch,
+    lineAlertsFreshFetch: lineAlertsFreshFetch,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -29,7 +29,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
     stationsFetch,
     lineAlertsLoading,
     lineAlertsError,
-    lineAlertsFetch,
+    lineAlertsFreshFetch,
   } = useData();
 
   const [loadTime, setLoadTime] = useState<number | undefined>();
@@ -95,7 +95,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
             onClick={() => {
               ridershipFetch();
               stationsFetch();
-              lineAlertsFetch();
+              lineAlertsFreshFetch();
             }}
           >
             <RefreshCw size={17} color="#cbd5e1" />
@@ -262,7 +262,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
                   {index === 2 && lineAlertsError && (
                     <div className={styles.endpointFetchContainer}>
                       <p className={styles.endpointErrorText}>{lineAlertsError}</p>
-                      <button type="button" className={styles.endpointErrorBtn} onClick={lineAlertsFetch}>
+                      <button type="button" className={styles.endpointErrorBtn} onClick={lineAlertsFreshFetch}>
                         Retry
                       </button>
                     </div>
