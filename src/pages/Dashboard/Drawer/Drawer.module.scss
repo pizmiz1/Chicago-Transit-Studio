@@ -14,6 +14,10 @@ $drawer-padding: 2.5rem;
 
 .content {
   width: 48.5rem;
+
+  @media only screen and (max-width: $bp-3) {
+    width: 42rem;
+  }
 }
 
 .header {

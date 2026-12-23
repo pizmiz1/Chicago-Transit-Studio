@@ -80,7 +80,7 @@ export const StatusPopover = ({ isVisible, onDismiss }: StatusPopoverProps) => {
   }, [ridershipLoading]);
 
   return (
-    <Popover isVisible={isVisible} onDismiss={onDismiss} style={{ top: "135%", width: "48rem" }} rightArrow={true} headerArrow={true}>
+    <Popover isVisible={isVisible} onDismiss={onDismiss} className={styles.popover} rightArrow={true} headerArrow={true}>
       <header className={styles.headerContainer}>
         <h2 className={styles.headerText}>Data Status</h2>
         {ridershipLoading || stationsLoading || lineAlertsLoading ? (

@@ -160,7 +160,7 @@ export const Drawer = ({
                       }}
                       itemStyle={{ fontSize: "1.75rem", color: "white" }}
                     />
-                    <Bar dataKey="rides" fill="url(#barGradient)" barSize={40} radius={[4, 4, 0, 0]} activeBar={false} />
+                    <Bar dataKey="rides" fill="url(#barGradient)" barSize={30} radius={[4, 4, 0, 0]} activeBar={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

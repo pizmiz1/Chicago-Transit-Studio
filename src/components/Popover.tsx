@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./Popover.module.scss";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -6,13 +6,13 @@ interface PopoverProps {
   children: ReactNode;
   isVisible: boolean;
   onDismiss: () => void;
-  style?: CSSProperties;
+  className?: string;
   headerArrow?: boolean;
   middleArrow?: boolean;
   rightArrow?: boolean;
 }
 
-export const Popover = ({ children, isVisible, onDismiss, style, headerArrow, middleArrow, rightArrow }: PopoverProps) => {
+export const Popover = ({ children, isVisible, onDismiss, className, headerArrow, middleArrow, rightArrow }: PopoverProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,8 +49,7 @@ export const Popover = ({ children, isVisible, onDismiss, style, headerArrow, mi
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.96 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
-          className={`${styles.container} ${middleArrow || rightArrow ? styles.arrow : ""} ${middleArrow ? styles.middleArrow : ""} ${rightArrow ? styles.rightArrow : ""} ${headerArrow ? styles.headerArrow : ""}`}
-          style={style}
+          className={`${styles.container} ${className ?? ""} ${middleArrow || rightArrow ? styles.arrow : ""} ${middleArrow ? styles.middleArrow : ""} ${rightArrow ? styles.rightArrow : ""} ${headerArrow ? styles.headerArrow : ""}`}
         >
           {children}
         </motion.div>

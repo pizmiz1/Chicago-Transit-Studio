@@ -13,8 +13,8 @@ $cell-padding: 1.4rem 2rem;
   scrollbar-color: $border-hover transparent;
   border-radius: 8px;
   border: 1px solid $border;
-  min-width: 92rem;
-  min-height: 55.4rem;
+  width: 100%;
+  min-height: 50.5rem;
 }
 
 .header {
@@ -56,7 +56,7 @@ $cell-padding: 1.4rem 2rem;
 }
 
 .rowsViewport {
-  max-height: 49.7rem;
+  max-height: 45rem;
   min-height: 28rem;
   overflow-x: hidden;
   overflow-y: auto;
@@ -72,6 +72,10 @@ $cell-padding: 1.4rem 2rem;
   display: grid;
   grid-template-columns: minmax(30rem, 1fr) minmax(35rem, 1.5fr) minmax(20rem, 1.2fr) minmax(15rem, 1.7fr) minmax(10rem, 1fr);
   align-items: center;
+
+  @media only screen and (max-width: $bp-3) {
+    grid-template-columns: minmax(20rem, 1fr) minmax(25rem, 1.5fr) minmax(10rem, 1.2fr) minmax(5rem, 1.7fr) minmax(5rem, 1fr);
+  }
 }
 
 .dataRow {

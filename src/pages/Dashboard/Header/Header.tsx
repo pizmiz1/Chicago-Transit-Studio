@@ -157,7 +157,9 @@ export const Header = ({
         <button
           type="button"
           onPointerDown={(event) => {
-            event.stopPropagation();
+            if (statusPopoverVisible) {
+              event.stopPropagation();
+            }
           }}
           onClick={() => {
             setStatusPopoverVisible((prev) => !prev);

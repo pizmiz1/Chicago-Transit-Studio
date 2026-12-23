@@ -180,7 +180,7 @@ export const DataCards = ({
           setAlertsSelected(false);
         }}
         middleArrow={true}
-        style={{ top: "calc(100% + 14px)", left: "33.9%" }}
+        className={styles.popover}
       >
         {orderedLineAlerts.slice(0, 4).map((curr, index) => {
           return (
