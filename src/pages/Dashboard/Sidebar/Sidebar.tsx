@@ -19,6 +19,8 @@ interface SidebarProps {
   setSelectedDays: Dispatch<SetStateAction<DayType[] | undefined>>;
   filterStation: Station | undefined;
   setFilterStation: Dispatch<SetStateAction<Station | undefined>>;
+  sidebarVisible: boolean;
+  setSidebarVisible: Dispatch<SetStateAction<boolean>>;
 }
 
 export const Sidebar = ({
@@ -32,9 +34,12 @@ export const Sidebar = ({
   setSelectedDays,
   filterStation,
   setFilterStation,
+  sidebarVisible,
+  setSidebarVisible,
 }: SidebarProps) => {
   const [filtersHeight, setFiltersHeight] = useState(0);
 
+  const containeRef = useRef<HTMLDivElement>(null);
   const filtersContentRef = useRef<HTMLDivElement>(null);
 
   const showFilters =
@@ -100,7 +105,17 @@ export const Sidebar = ({
   }, [showFilters]);
 
   return (
-    <aside className={styles.container}>
+    <aside ref={containeRef} className={`${styles.container} ${sidebarVisible ? styles.active : ""}`}>
+      <button
+        type="button"
+        className={styles.closeBtn}
+        onClick={() => {
+          setSidebarVisible(false);
+        }}
+      >
+        <X size={18} className={styles.closeIcon} />
+      </button>
+
       <section className={styles.filtersContainer}>
         <header className={styles.activeFiltersContainer}>
           <h2 className={styles.filtersText}>{showFilters ? "Active Filters" : "Filters"}</h2>

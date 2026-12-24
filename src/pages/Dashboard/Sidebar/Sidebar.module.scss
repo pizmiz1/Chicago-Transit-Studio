@@ -3,6 +3,8 @@ $sidebar-padding: 2.5rem;
 .container {
   @include card;
 
+  display: flex;
+  flex-direction: column;
   border-radius: 0;
   border-top: none;
   border-bottom: none;
@@ -18,6 +20,65 @@ $sidebar-padding: 2.5rem;
   @media only screen and (max-width: $bp-2) {
     margin-left: 0;
     width: 28rem;
+  }
+
+  @media only screen and (max-width: $bp-4) {
+    position: absolute;
+    z-index: 300;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    box-shadow: 20px 0 40px -8px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    transform: translateX(-100%);
+
+    transition:
+      transform 0.2s ease-in-out,
+      opacity 0.2s ease-in-out;
+
+    &.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+.closeBtn {
+  align-self: flex-end;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background-color: $card-hover;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-top: 1.5rem;
+  margin-right: 1.5rem;
+
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
+
+  &:hover {
+    border-color: $border-hover;
+  }
+
+  &:active {
+    background-color: $card-active;
+  }
+
+  @media only screen and (max-width: $bp-4) {
+    display: flex;
+  }
+}
+
+.closeIcon {
+  color: $text-muted-light;
+
+  transition: color 0.2s ease;
+
+  .closeBtn:hover & {
+    color: $text-secondary;
   }
 }
 

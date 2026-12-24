@@ -14,6 +14,14 @@
   display: flex;
   align-items: center;
   gap: 3rem;
+
+  @media only screen and (max-width: $bp-5) {
+    flex: 0.4;
+  }
+
+  @media only screen and (max-width: $bp-6) {
+    display: none;
+  }
 }
 
 .logoImg {
@@ -42,6 +50,10 @@
   @media only screen and (max-width: $bp-4) {
     font-size: 2.5rem;
   }
+
+  @media only screen and (max-width: $bp-5) {
+    display: none;
+  }
 }
 
 .searchContainer {
@@ -61,6 +73,7 @@
   border-radius: 0.5rem;
   background: $card;
   color: $text-muted-light;
+  overflow: hidden;
 
   transition: border-color 0.2s ease-out;
 
@@ -92,6 +105,10 @@
   flex: 1;
   display: flex;
   justify-content: flex-end;
+
+  @media only screen and (max-width: $bp-6) {
+    display: none;
+  }
 }
 
 .statusBox {

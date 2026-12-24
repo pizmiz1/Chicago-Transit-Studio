@@ -7,6 +7,7 @@
 }
 
 .content {
+  position: relative;
   flex: 1;
   display: flex;
 }
@@ -17,4 +18,15 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
+}
+
+.sidebarBtn {
+  display: none;
+  align-self: flex-start;
+  padding: 1.5rem;
+  margin: -1.5rem;
+
+  @media only screen and (max-width: $bp-4) {
+    display: block;
+  }
 }

@@ -11,6 +11,7 @@ import { Drawer } from "./Drawer/Drawer";
 import { Chart } from "./Chart/Chart";
 import { useData } from "../../store/DataContext";
 import { findStationForAlert, getLineAlertType } from "../../helpers/dataHelper";
+import { Menu } from "lucide-react";
 
 export const Dashboard = () => {
   const { ridership, stations, lineAlerts } = useData();
@@ -22,6 +23,7 @@ export const Dashboard = () => {
   const [searchPopoverVisible, setSearchPopoverVisible] = useState(false);
   const [statusPopoverVisible, setStatusPopoverVisible] = useState(false);
   const [filterStation, setFilterStation] = useState<Station | undefined>();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const ridershipRows = useMemo(() => {
     const statusByStationId = new Map<string, RidershipRowStatus>();
@@ -188,9 +190,21 @@ export const Dashboard = () => {
           setSelectedDays={setSelectedDays}
           filterStation={filterStation}
           setFilterStation={setFilterStation}
+          sidebarVisible={sidebarVisible}
+          setSidebarVisible={setSidebarVisible}
         />
 
         <section className={styles.main}>
+          <button
+            type="button"
+            onClick={() => {
+              setSidebarVisible(true);
+            }}
+            className={styles.sidebarBtn}
+          >
+            <Menu size={30} color="white" />
+          </button>
+
           <DataCards
             ridershipSummary={ridershipSummary}
             selectedDate={selectedDate}
